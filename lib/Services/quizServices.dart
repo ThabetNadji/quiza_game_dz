@@ -1,0 +1,199 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:quiz_game_dz/Model/Trimester.dart';
+import 'package:quiz_game_dz/Model/question.dart';
+import 'package:quiz_game_dz/Model/users.dart';
+import 'package:quiz_game_dz/Services/courseNameConvertisor.dart';
+
+// ignore: camel_case_types
+class quizServices {
+  //late String localUrl = 'http://192.168.43.14:8080/'; // localhost address
+  late String dash = '/';
+  DateTime now = DateTime.now();
+  String publicUrl = '';
+  String railwaylURL_1 = 'https://springquizappapi-production.up.railway.app/';
+  String railwaylURL_2 = 'https://quizgamedz-production.up.railway.app/';
+  courseNameConvertisor convert = courseNameConvertisor();
+  quizServices() {
+    if (now.day <= 15) {
+      // 1 -> 15 use url from thabt.n___@u___.dz
+      publicUrl = railwaylURL_1;
+    } else {
+      // 16 -> 31 use url from jon__@___.com
+      publicUrl = railwaylURL_2;
+    }
+  }
+  Future getExames(String course, String trim) async {
+    String _getExamensUrl = 'getExamens/';
+    courseNameConvertisor convert = courseNameConvertisor();
+    String courseNameConv = convert.convCourseName(course);
+    String trimConv = convert.convTrim(trim);
+
+    String getExameslUrl =
+        '$publicUrl$_getExamensUrl$courseNameConv$dash$trimConv';
+    int i = 0;
+    final uri = Uri.parse(getExameslUrl);
+    var resp = await http.get(uri);
+    var jsonData = jsonDecode(resp.body);
+
+    List<Trimester> listTrim = [];
+    for (var t in jsonData) {
+      i = i + 1;
+      Trimester tr = Trimester();
+      tr.setTrim(t);
+      listTrim.add(tr);
+    }
+    return i;
+  }
+
+  Future getQuestion(String examNum, String questionNum, String _courseName,
+      String _trim) async {
+    String _getQuestionUrl = 'getQuestion/';
+    question _question = question(); // create a new instance of question
+    String courseNameConv = convert.convCourseName(_courseName);
+    String trimConv = convert.convTrim(_trim);
+    String getQuestionUrl =
+        '$publicUrl$_getQuestionUrl$courseNameConv$dash$trimConv$dash$examNum$dash$questionNum';
+    final Uri urlGetQuestionUrl = Uri.parse(getQuestionUrl);
+    var resp = await http.get(urlGetQuestionUrl); //  1
+    if (resp.statusCode == 200) {
+      String body = utf8.decode(resp.bodyBytes);
+      _question.setQuestion(jsonDecode(body));
+      return _question;
+    } else {
+      return false;
+    }
+  }
+
+  Future getListQuestion(
+      String examNum, String _courseName, String _trim) async {
+    String _getListQuestion = 'getListQuestion/';
+    question _question = question();
+    List<question> _listQuestion = <question>[];
+    List listQuestion = [];
+    String courseNameConv = convert.convCourseName(_courseName);
+    String trimConv = convert.convTrim(_trim);
+
+    String getListQuestionUrl =
+        '$publicUrl$_getListQuestion$courseNameConv$dash$trimConv$dash$examNum';
+    final Uri urlGetQuestionUrl = Uri.parse(getListQuestionUrl);
+    var resp = await http.get(urlGetQuestionUrl);
+
+    if (resp.statusCode == 200) {
+      String body = utf8.decode(resp.bodyBytes);
+      listQuestion = jsonDecode(body); // key
+    }
+    return List<Map<String, dynamic>>.from(
+        jsonDecode(utf8.decode(resp.bodyBytes)));
+  }
+
+  Future userIsExist(String userID) async {
+    String uerIsExist = 'userIsExist/';
+    String getUserIsExist = '$publicUrl$uerIsExist$userID';
+    final Uri urlGetQuestionUrl = Uri.parse(getUserIsExist);
+    var resp = await http.get(urlGetQuestionUrl);
+    String body = utf8.decode(resp.bodyBytes);
+    users us = users();
+    us.setUser(jsonDecode(body));
+    return us;
+  }
+
+  addNewUser(String userID, String userName) {
+    String saveUser = 'addUser/';
+    String addUser = '$publicUrl$saveUser$userID$dash$userName';
+    final Uri urlGetQuestionUrl = Uri.parse(addUser);
+    http.post(urlGetQuestionUrl);
+  }
+
+  updateScore(String userID, int score) {
+    String _updateScore = 'upDateScore/';
+    String upDateScoreUrl = '$publicUrl$_updateScore$userID$dash$score';
+    final Uri urlUpDateScoreUrl = Uri.parse(upDateScoreUrl);
+    http.post(urlUpDateScoreUrl);
+  }
+
+  saveExam(String userID, String examSchema, int score) {
+    String saveExam = 'saveExam/';
+    String saveExamUr = '$publicUrl$saveExam$userID$dash$examSchema$dash$score';
+    final Uri urlSaveExamUr = Uri.parse(saveExamUr);
+    http.post(urlSaveExamUr);
+    String newUrl = saveExamUr.replaceAll('.', '/');
+  }
+
+  Future getSeason() async {
+    String getSeason = 'getSeason/';
+    String getSeasonUrl = '$publicUrl$getSeason';
+    final Uri urlGetSeasonUrl = Uri.parse(getSeasonUrl);
+    var resp = await http.get(urlGetSeasonUrl);
+    var jsonData = jsonDecode(resp.body);
+    return jsonData;
+  }
+
+  Future examIsPassed(String userID, String schema) async {
+    String examIsExist = 'examIsExist/';
+    String _examIsExist = '$publicUrl$examIsExist$userID$dash$schema';
+    final Uri urlExamIsExist = Uri.parse(_examIsExist);
+    var resp = await http.get(urlExamIsExist);
+    var jsonData = jsonDecode(resp.body);
+    return jsonData;
+  }
+
+  //  ---------- statistic functions ---------------
+  //global number of exam in a trim -> x for specific user
+  Future getExamNumberOfTrim(String userID, String trim) async {
+    String getExamNumberOfTrim = 'getExamNumberOfTrim/';
+    String _getExamNumberOfTrim =
+        '$publicUrl$getExamNumberOfTrim$userID$dash$trim';
+    final uri = Uri.parse(_getExamNumberOfTrim);
+    var resp = await http.get(uri);
+    var jsonData = jsonDecode(resp.body);
+    return jsonData;
+  }
+
+//global number of exam in a trim -> y
+  Future getNumberOfExamsInTrim(String trim) async {
+    String getNumberOfExamsInTrim = 'getNumberOfExamsInTrim/';
+    String _getNumberOfExamsInTrim = '$publicUrl$getNumberOfExamsInTrim$trim';
+    final uri = Uri.parse(_getNumberOfExamsInTrim);
+    var resp = await http.get(uri);
+    var jsonData = jsonDecode(resp.body);
+    return jsonData;
+  }
+
+  //get score of a trim in specific user -> xy for specific user
+  Future getScoreOfTrim(String userID, String trim) async {
+    String getScoreOfTrim = 'getScoreOfTrim/';
+    String _getScoreOfTrim = '$publicUrl$getScoreOfTrim$userID$dash$trim';
+    final uri = Uri.parse(_getScoreOfTrim);
+    var resp = await http.get(uri);
+    var jsonData = jsonDecode(resp.body);
+    return jsonData;
+  }
+
+  // get userCoins
+  Future getUserCoins(String userID) async {
+    String getUserCoins = 'getUserCoins/';
+    // ignore: no_leading_underscores_for_local_identifiers
+    String _getUserCoins = '$publicUrl$getUserCoins$userID';
+    final uri = Uri.parse(_getUserCoins);
+    var resp = await http.get(uri);
+    var jsonData = jsonDecode(resp.body);
+    print('getUserCoins Result ---------------------');
+    print(jsonData);
+    return jsonData;
+  }
+
+// set Coins
+  setUserCoins(String userID, int coins) async {
+    String setUserCoins = 'setUserCoins/';
+    // ignore: no_leading_underscores_for_local_identifiers
+    String _setUserCoins = '$publicUrl$setUserCoins$userID$dash$coins';
+    final Uri uri = Uri.parse(_setUserCoins);
+    //http.post(urlUpDateScoreUrl);
+    var resp = await http.get(uri);
+    var jsonData = jsonDecode(resp.body);
+    print('setUserCoins Result ---------------------');
+    print(jsonData);
+    return jsonData;
+  }
+}
