@@ -58,6 +58,38 @@
       },
       "oauth_client": [
         {
+          "client_id": "207003889011-6gqm0tmohfui006ajn68v9rt9rr72u00.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.examens.quiz_game_dz",
+            "certificate_hash": "52bb95ca89b61fe8039df081317a2c240b8b8495"
+          }
+        },
+        {
+          "client_id": "207003889011-emapusev323g8h852hdus41r9uq2bppa.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.examens.quiz_game_dz",
+            "certificate_hash": "76f4bc61bae0b24292a4f0f1f9fa285e24e2ad6d"
+          }
+        },
+        {
+          "client_id": "207003889011-r47sp49bvjqib4v6lql0kbef4edcvsnu.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.examens.quiz_game_dz",
+            "certificate_hash": "6d677b8f801fca1dd99e28548a9cb0ef2e6823ae"
+          }
+        },
+        {
+          "client_id": "207003889011-u3e7rltok3doic2c9tdb4d6ali59orap.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.examens.quiz_game_dz",
+            "certificate_hash": "36b832eb9aacd16006f6c5d91611898c466157ad"
+          }
+        },
+        {
           "client_id": "207003889011-pe423vg05n02p93c9o4hmq53a5v4n20q.apps.googleusercontent.com",
           "client_type": 3
         }

@@ -8,7 +8,7 @@ class timeRemaining extends StatefulWidget {
 }
 
 class _timeRemainingState extends State<timeRemaining> {
-  int estimateTs = DateTime(2023, 06, 06, 00, 00, 00).millisecondsSinceEpoch;
+  int estimateTs = DateTime(2024, 06, 06, 00, 00, 00).millisecondsSinceEpoch;
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -76,15 +76,16 @@ class _timeRemainingState extends State<timeRemaining> {
                                     fontFamily: 'Kufi',
                                   )),
                               Center(
-                                child:Text(
-                                  ' 2023 الـوقـت المـتـبـقـي لــشـهــادة التعليم المتوسط  ',
-                                  style: new TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize:
-                                        MediaQuery.of(context).size.width / 28,
-                                    color: Color.fromARGB(220, 4, 250, 12),
-                                    fontFamily: 'Kufi',
-                                  )))
+                                  child: Text(
+                                      ' 2024 الـوقـت المـتـبـقـي لــشـهــادة التعليم المتوسط  ',
+                                      style: new TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize:
+                                            MediaQuery.of(context).size.width /
+                                                28,
+                                        color: Color.fromARGB(220, 4, 250, 12),
+                                        fontFamily: 'Kufi',
+                                      )))
                             ],
                           ),
                           Column(

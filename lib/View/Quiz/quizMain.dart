@@ -31,10 +31,10 @@ class _quizMainWidgetState extends State<quizMain> {
             ),
             //fit: BoxFit.none,
           ),
-          color: const Color.fromARGB(199, 0, 0, 0),
+          color: const Color.fromARGB(255, 29, 29, 29),
           border: Border.all(
               width: 3, color: const Color.fromARGB(179, 37, 37, 37)),
-          borderRadius: BorderRadius.circular(7), //border corner radius
+          borderRadius: BorderRadius.circular(4), //border corner radius
         ),
         child: Column(
           children: <Widget>[
@@ -96,7 +96,7 @@ class _quizMainWidgetState extends State<quizMain> {
                               text: TextSpan(
                                 children: [
                                   TextSpan(
-                                      text: ' Bem Quiz Dz ',
+                                      text: ' GO ',
                                       style: TextStyle(
                                           color: Colors.green,
                                           fontSize: MediaQuery.of(context)
@@ -107,7 +107,7 @@ class _quizMainWidgetState extends State<quizMain> {
                                           fontWeight: FontWeight.bold)),
                                   WidgetSpan(
                                     child: Icon(
-                                      Icons.keyboard_arrow_right,
+                                      Icons.auto_awesome_outlined,
                                       size: MediaQuery.of(context).size.height *
                                           0.03,
                                       color: Colors.green,

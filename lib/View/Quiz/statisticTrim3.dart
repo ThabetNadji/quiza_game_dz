@@ -93,8 +93,8 @@ class statisticTrim3 extends StatelessWidget {
             Text(
               '  عدد الإختبارات المنجزة  ',
               style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: MediaQuery.of(context).size.height * 0.02, //13
+                //fontWeight: FontWeight.bold,
+                fontSize: MediaQuery.of(context).size.height * 0.015, //13
                 color: Colors.white,
                 fontFamily: 'Kufi',
               ),
@@ -185,8 +185,8 @@ class statisticTrim3 extends StatelessWidget {
             Text(
               ' \n \n نسبة التقدم  ',
               style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: MediaQuery.of(context).size.height * 0.02, //13
+                //fontWeight: FontWeight.bold,
+                fontSize: MediaQuery.of(context).size.height * 0.015, //13
                 //color: Colors.orange,
                 fontFamily: 'Kufi',
               ),

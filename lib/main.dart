@@ -1,18 +1,15 @@
-//import 'package:firebase_crashlytics/firebase_crashlytics.dart';
-// ignore_for_file: unnecessary_new
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:quiz_game_dz/Controller/GetSounds.dart';
 import 'Model/users.dart';
-import 'View/ad_helper/coinsController.dart';
 import 'main/theme.dart';
 import 'Controller/GetConroller.dart';
 import 'View/ad_helper/AppOpenAdManager.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:provider/provider.dart';
-import 'package:animated_splash_screen/animated_splash_screen.dart';
 //import 'theme.dart';
 import 'main/myhomePage.dart';
 import 'package:quiz_game_dz/View/Quiz/userGlobal.dart' as userGlobal;
@@ -66,6 +63,9 @@ class _MyEduAppState extends State<MyEduApp> with WidgetsBindingObserver {
 
   @override
   void initState() {
+    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        systemNavigationBarColor: Colors.transparent));
     super.initState();
     appOpenAdManager.loadAd();
     appOpenAdManager.showAdIfAvailable();
@@ -96,26 +96,17 @@ class _MyEduAppState extends State<MyEduApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     Get.put(GetController);
+    Get.put(GetSounds);
     //Get.put(HomePageController());
 
-    Widget mainWidget = new MediaQuery(
+    Widget mainWidget = MediaQuery(
         data: const MediaQueryData(),
         child: Consumer<ThemeProvider>(
           builder: (context, value, child) {
-            return new GetMaterialApp(
-                debugShowCheckedModeBanner: false,
+            return MaterialApp(
+                debugShowCheckedModeBanner: true,
                 theme: value.darkTheme,
-                home: AnimatedSplashScreen.withScreenFunction(
-                  splashIconSize: 130,
-                  splash: "assets/images/CustomSplashLogo.png",
-                  screenFunction: () async {
-                    return HomePage();
-                  },
-                  backgroundColor: const Color.fromARGB(255, 0, 0, 0),
-                  splashTransition: SplashTransition.scaleTransition,
-                  duration: 3,
-                  //pageTransitionType: PageTransitionType.downToUp,
-                ));
+                home: HomePage());
           },
         ));
     return mainWidget;

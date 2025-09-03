@@ -1,4 +1,6 @@
+// ignore: file_names
 import 'package:flutter/material.dart';
+import 'CurvePainter.dart';
 import 'theme.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -12,6 +14,7 @@ class contactUs extends StatelessWidget {
 
     if (await canLaunch(url)) {
       print('url opned ...');
+      // ignore: deprecated_member_use
       await launch(url);
     } else {
       print('cant open this url ...');
@@ -56,6 +59,7 @@ class contactUs extends StatelessWidget {
                                     fontSize:
                                         MediaQuery.of(context).size.width / 35,
                                     fontWeight: FontWeight.bold)),
+                            // ignore: deprecated_member_use
                             onTap: () => launch(
                                 'https://www.facebook.com/profile.php?id=100067791386888')),
                       ],
@@ -96,10 +100,11 @@ class contactUs extends StatelessWidget {
                           fontFamily: 'Kufi',
                           fontSize: MediaQuery.of(context).size.width / 28,
                           fontWeight: FontWeight.bold)),
+                  // ignore: deprecated_member_use
                   onTap: () => launch(
-                     'https://examensdz.blogspot.com/2021/05/privacy-policy-nadji-thabet-built.html')),
+                      'https://examensdz.blogspot.com/2021/05/privacy-policy-nadji-thabet-built.html')),
             ),
-            
+
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 10),
               child: InkWell(
@@ -108,15 +113,16 @@ class contactUs extends StatelessWidget {
                           fontFamily: 'Kufi',
                           fontSize: MediaQuery.of(context).size.width / 28,
                           fontWeight: FontWeight.bold)),
+                  // ignore: deprecated_member_use
                   onTap: () => launch(
-                       'https://play.google.com/store/apps/details?id=com.examens.quiz_game_dz')),
+                      'https://play.google.com/store/apps/details?id=com.examens.quiz_game_dz')),
             ),
             //Divider(height: 10, endIndent: 50, indent: 50, color: Colors.white),
             Padding(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 30, vertical: 30),
                 child: Container(
-                  height: 30,
+                  height: 40,
                   width: 275,
                   decoration: BoxDecoration(
                       color: Colors.green,
@@ -130,13 +136,13 @@ class contactUs extends StatelessWidget {
                             Icons.file_download,
                             color: Colors.orange,
                           ),
-                          label: Text('')),
+                          label: const Text('')),
                       Text('  تحميل تطبيقنا الخاص بالتعليم الابتدائي    ',
                           textDirection: TextDirection.rtl,
                           style: TextStyle(
                               color: Colors.white,
                               fontSize:
-                                  MediaQuery.of(context).size.height * 0.012,
+                                  MediaQuery.of(context).size.height * 0.010,
                               fontFamily: 'Kufi',
                               fontWeight: FontWeight.bold)),
                     ],
@@ -146,7 +152,7 @@ class contactUs extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 30, vertical: 30),
                 child: Container(
-                  height: 30,
+                  height: 40,
                   width: 275,
                   decoration: BoxDecoration(
                       color: Colors.green,
@@ -160,13 +166,13 @@ class contactUs extends StatelessWidget {
                             Icons.file_download,
                             color: Colors.orange,
                           ),
-                          label: Text('')),
+                          label: const Text('')),
                       Text('  تحميل تطبيقنا الخاص بالتعليم المتوسط    ',
                           textDirection: TextDirection.rtl,
                           style: TextStyle(
                               color: Colors.white,
                               fontSize:
-                                  MediaQuery.of(context).size.height * 0.012,
+                                  MediaQuery.of(context).size.height * 0.010,
                               fontFamily: 'Kufi',
                               fontWeight: FontWeight.bold)),
                     ],
@@ -176,7 +182,7 @@ class contactUs extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 30, vertical: 30),
                 child: Container(
-                  height: 30,
+                  height: 40,
                   width: 275,
                   decoration: BoxDecoration(
                       color: Colors.green,
@@ -196,7 +202,7 @@ class contactUs extends StatelessWidget {
                           style: TextStyle(
                               color: Colors.white,
                               fontSize:
-                                  MediaQuery.of(context).size.height * 0.012,
+                                  MediaQuery.of(context).size.height * 0.010,
                               fontFamily: 'Kufi',
                               fontWeight: FontWeight.bold)),
                     ],
@@ -204,8 +210,14 @@ class contactUs extends StatelessWidget {
                 )),
 
             //padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 30),
-            const Divider(
-                height: 10, endIndent: 50, indent: 50, color: Colors.white),
+            SizedBox(
+              width: MediaQuery.of(context).size.width / 1.25,
+              height: 5, //Use of SizedBox
+              child: CustomPaint(
+                size: const Size(200, 3),
+                painter: CurvePainter(),
+              ),
+            ),
             Center(
                 child: Text('$now  ExamensDZ  جميع الحقوق محفوظة    ',
                     textAlign: TextAlign.center,

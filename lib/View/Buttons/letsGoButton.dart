@@ -3,12 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
+import 'package:quickalert/models/quickalert_type.dart';
+import 'package:quickalert/widgets/quickalert_dialog.dart';
 //import 'package:google_sign_in/google_sign_in.dart';
 import 'package:quiz_game_dz/Model/question.dart';
 import 'package:quiz_game_dz/Model/userDetails.dart';
 import 'package:quiz_game_dz/Model/users.dart';
 import 'package:quiz_game_dz/Services/quizServices.dart';
 import 'package:quiz_game_dz/View/Quiz/quizWidget.dart';
+import '../../main/CurvePainter.dart';
 import '../Quiz/userGlobal.dart' as userGlobal;
 import '../ad_helper/coinsController.dart';
 //import '../ad_helper/interstitialAds.dart';
@@ -25,64 +28,16 @@ class letsGoButton extends StatelessWidget {
   quizServices quizeServe = quizServices();
   final coinsController _coinsController = Get.put(coinsController());
   void showAlertDialog(context) {
-    showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-              content: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Flexible(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        /*const Icon(
-                          FaIcon(FontAwesomeIcons.sackDollar),
-                          size: 31,
-                          color: Colors.orange,
-                        ),*/
-                        RichText(
-                          textAlign: TextAlign.center,
-                          text: const TextSpan(
-                            children: [
-                              WidgetSpan(
-                                child: FaIcon(FontAwesomeIcons.sackXmark,
-                                    color: Colors.red),
-                              ),
-                              TextSpan(text: '\n'),
-                              TextSpan(text: '\n'),
-                              TextSpan(
-                                  text:
-                                      " عذرا, ليس لديك القيمة الكافية من العملات لإجتياز هذا الإختبار (10 عملات على الأقل)، قم بالضغط على زر 'عملات إضافية' لجمع أكبر قدر من العملات لتتمكن من إجتياز أكبر عدد من الإختبارات ",
-                                  //text: snapshot.data.toString(),
-
-                                  style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 11,
-                                      fontFamily: 'Kufi',
-                                      fontWeight: FontWeight.bold)),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(
-                          width: 0.0,
-                          height: 10.0,
-                        ),
-                        const Center(
-                          child: Text('بالتوفيق',
-                              style: TextStyle(
-                                  color: Colors.green,
-                                  fontSize: 11,
-                                  fontFamily: 'Kufi',
-                                  fontWeight: FontWeight.bold)),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ));
+    QuickAlert.show(
+      context: context,
+      type: QuickAlertType.warning,
+      confirmBtnText: 'OK',
+      titleColor: Colors.orange,
+      backgroundColor: Colors.white60,
+      confirmBtnColor: Colors.orange,
+      text:
+          " عذرا, ليس لديك القيمة الكافية من العملات لإجتياز هذا الإختبار (10 عملات على الأقل)، قم بالتوجه الى ' بنك العملات ' لجمع أكبر قدر من العملات لتتمكن من إجتياز أكبر عدد من الإختبارات ",
+    );
   }
 
   @override
@@ -143,10 +98,8 @@ class letsGoButton extends StatelessWidget {
                                     userDetails userX = userDetails(
                                         user.getUserName(), user.getUserID());
                                     // ignore: unused_local_variable
-                                    quizWidget _quizWidget = quizWidget(
-                                      _listQuestion,
-                                      userX,
-                                    );
+                                    quizWidget _quizWidget =
+                                        quizWidget(_listQuestion, userX, true);
                                     return _quizWidget;
                                     //return Text('hello');
                                   } else {

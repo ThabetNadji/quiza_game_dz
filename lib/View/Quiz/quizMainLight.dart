@@ -25,7 +25,7 @@ class _quizMainWidgetState extends State<quizMainLight> {
             ),
             //fit: BoxFit.none,
           ),
-          gradient: LinearGradient(
+          gradient: const LinearGradient(
             colors: [
               //	52, 67, 90
               Colors.white70,
@@ -43,17 +43,13 @@ class _quizMainWidgetState extends State<quizMainLight> {
           children: <Widget>[
             Align(
               alignment: Alignment.topRight,
-              child: Container(
-                // color: Colors.white,
-                // ignore: deprecated_member_use
-                child: Text(widget.textDetail,
-                    textDirection: TextDirection.rtl,
-                    style: TextStyle(
-                        color: Colors.black,
-                        fontSize: 16,
-                        fontFamily: 'Kufi',
-                        fontWeight: FontWeight.bold)),
-              ),
+              child: Text(widget.textDetail,
+                  textDirection: TextDirection.rtl,
+                  style: const TextStyle(
+                      color: Colors.black,
+                      fontSize: 16,
+                      fontFamily: 'Kufi',
+                      fontWeight: FontWeight.bold)),
             ),
             Spacer(),
             Align(

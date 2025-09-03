@@ -7,21 +7,23 @@ import 'package:quiz_game_dz/Services/courseNameConvertisor.dart';
 
 // ignore: camel_case_types
 class quizServices {
-  //late String localUrl = 'http://192.168.43.14:8080/'; // localhost address
+  //springquizappapi-production.up.railway.app  <== original url --->
+  //springquizappapi-production <== main url
+  late String publicUrl = 'https://quiz-examens-dz.onrender.com/';
   late String dash = '/';
   DateTime now = DateTime.now();
-  String publicUrl = '';
+  //String publicUrl = '';
   String railwaylURL_1 = 'https://springquizappapi-production.up.railway.app/';
   String railwaylURL_2 = 'https://quizgamedz-production.up.railway.app/';
   courseNameConvertisor convert = courseNameConvertisor();
   quizServices() {
-    if (now.day <= 15) {
+    /* if (now.day <= 15) {
       // 1 -> 15 use url from thabt.n___@u___.dz
       publicUrl = railwaylURL_1;
     } else {
       // 16 -> 31 use url from jon__@___.com
       publicUrl = railwaylURL_2;
-    }
+    }*/
   }
   Future getExames(String course, String trim) async {
     String _getExamensUrl = 'getExamens/';
@@ -67,6 +69,7 @@ class quizServices {
 
   Future getListQuestion(
       String examNum, String _courseName, String _trim) async {
+    // ignore: no_leading_underscores_for_local_identifiers
     String _getListQuestion = 'getListQuestion/';
     question _question = question();
     List<question> _listQuestion = <question>[];

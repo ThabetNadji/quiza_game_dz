@@ -85,7 +85,7 @@ class _LoggedInPageState extends State<quizIndex> {
         )
       ],
       currentIndex: _selectedIndex,
-      backgroundColor: const Color.fromARGB(169, 20, 20, 20),
+      backgroundColor: Color.fromARGB(255, 29, 29, 29),
       selectedItemColor: Colors.green,
       unselectedItemColor: Colors.grey,
       onTap: _onTap,

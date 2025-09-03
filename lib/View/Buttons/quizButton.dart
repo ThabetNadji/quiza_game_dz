@@ -1,7 +1,11 @@
 // ignore_for_file: no_leading_underscores_for_local_identifiers
 
 import 'package:flutter/material.dart';
+import 'package:quickalert/models/quickalert_type.dart';
+import 'package:quickalert/widgets/quickalert_dialog.dart';
 import 'package:quiz_game_dz/View/Quiz/quizTrimester.dart';
+
+import '../../main/CurvePainter.dart';
 //import '../ad_helper/interstitialAds.dart';
 
 // ignore: camel_case_types
@@ -42,53 +46,25 @@ class quizButton extends StatelessWidget {
         onPressed: () {
           if (trim == "trims") {
             // لم تقم بإختيار الفصل الدراسي
-            showAlertDialog(context);
+            //showAlertDialog(context);
+            QuickAlert.show(
+                customAsset: 'assets/images/error_message.png',
+                context: context,
+                type: QuickAlertType.error,
+                //textColor: Colors.red,
+                titleColor: Colors.red,
+                text: 'لم تقم بإختيار الفصل الدراسي',
+                //textColor: Colors.red,
+
+                confirmBtnText: 'OK',
+                backgroundColor: Colors.white60,
+                confirmBtnColor: Color.fromARGB(255, 242, 19, 3));
           } else {
-            /* try {
-              _interstitlaAds.interstitialAd?.show();
-              // ignore: empty_catches
-            } catch (e) {
-              print(' interstitial ads faid to load ... ');
-              print(e);
-            }*/
             doGetTrim(context);
           }
         },
       ),
     );
-  }
-
-  void showAlertDialog(context) {
-    showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-              content: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  RichText(
-                    text: const TextSpan(
-                      children: [
-                        WidgetSpan(
-                          child: Icon(
-                            Icons.warning,
-                            size: 31,
-                            color: Colors.red,
-                          ),
-                        ),
-                        TextSpan(
-                            text: "  لم تقم بإختيار الفصل الدراسي  ",
-                            style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 11,
-                                fontFamily: 'Kufi',
-                                fontWeight: FontWeight.bold)),
-                      ],
-                    ),
-                  )
-                ],
-              ),
-            ));
   }
 
   // ignore: non_constant_identifier_names

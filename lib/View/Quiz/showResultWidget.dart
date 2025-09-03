@@ -106,8 +106,7 @@ class _showResultWidgetState extends State<showResultWidget> {
                 _coinsController.incrementCoins(-6); //<--- update coins UI
                 //_interstitlaAds.interstitialAd?.show();
               } catch (ex) {
-                print('ops...');
-                print('something weng wrong, ads faild to load ...?');
+                //print('ops..., something weng wrong, ads faild to load ...?');
               }
               Navigator.pop(context);
             },

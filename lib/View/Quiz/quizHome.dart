@@ -50,6 +50,7 @@ class _quizHomeState extends State<quizHome> {
 
     return Column(
       children: <Widget>[
+        const SizedBox(height: 30),
         Padding(
           padding: const EdgeInsets.only(left: 20.0, right: 10.0),
           child: IntrinsicHeight(

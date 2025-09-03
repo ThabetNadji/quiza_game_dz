@@ -1,6 +1,7 @@
 // ignore: library_names
 library userGlobal;
 
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:quiz_game_dz/Model/userInwser.dart';
 import 'package:quiz_game_dz/Model/users.dart';
@@ -13,6 +14,23 @@ late String examNum;
 late bool? isLoginWithGoogle = false;
 late bool isLoginWithFacebook = false;
 late AccessToken _accessToken;
+final player = AudioPlayer();
+
+void initAudio() {
+  player.setReleaseMode(ReleaseMode.loop);
+}
+
+void playAudio() {
+  player.play(AssetSource("music/WhoWillWinTheMillionSound.mp3"));
+}
+
+void pauseAudio() {
+  player.pause();
+}
+
+void resumeAudio() {
+  player.resume();
+}
 
 getFacebookAccessToken() {
   return _accessToken;

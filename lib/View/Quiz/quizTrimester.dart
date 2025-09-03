@@ -1,9 +1,12 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:quickalert/models/quickalert_type.dart';
+import 'package:quickalert/widgets/quickalert_dialog.dart';
 import 'package:quiz_game_dz/Services/quizServices.dart';
-import 'package:quiz_game_dz/View/Quiz/quizRole.dart';
+import 'package:quiz_game_dz/View/Quiz/roleText.dart';
 import 'package:quiz_game_dz/View/Quiz/trimesterWidget.dart';
 
+import '../../main/CurvePainter.dart';
 import 'userGlobal.dart' as userGlobal;
 
 // ignore: must_be_immutable, camel_case_types
@@ -27,7 +30,8 @@ class _quizTrimesterState extends State<quizTrimester> {
 
   quizServices quizeServe = quizServices();
 
-  void myvoid() {
+  /* 
+  void myVoid() {
     print('show quiz rols');
   }
 
@@ -36,9 +40,24 @@ class _quizTrimesterState extends State<quizTrimester> {
       content: Text('hello world'),
     );
   }
+  */
 
   void _showDialog(BuildContext ctx) {
-    showDialog(context: ctx, builder: (_) => const quizRole());
+    QuickAlert.show(
+      context: context,
+      type: QuickAlertType.info,
+      barrierDismissible: true,
+      confirmBtnText: 'OK',
+      confirmBtnColor: Color.fromARGB(255, 6, 108, 9),
+      //backgroundColor: Colors.white70,
+      backgroundColor: Colors.white60,
+      //customAsset: 'assets/images/4.png',
+
+      widget: roleText(),
+      //leadingImage: 'assets/custom.gif',
+      //text: 'قواعد الإختبار و سلم التنقيط',
+      // " عذرا, ليس لديك القيمة الكافية من العملات لإجتياز هذا الإختبار (10 عملات على الأقل)، قم بالضغط على زر 'عملات إضافية' لجمع أكبر قدر من العملات لتتمكن من إجتياز أكبر عدد من الإختبارات ",
+    );
   }
 
   @override
@@ -78,11 +97,13 @@ class _quizTrimesterState extends State<quizTrimester> {
                           fontWeight: FontWeight.bold),
                     ),
                   ),
-                  const Divider(
-                      height: 25,
-                      endIndent: 32,
-                      indent: 52,
-                      color: Colors.white),
+                  const SizedBox(
+                    height: 15,
+                  ),
+                  CustomPaint(
+                    size: const Size(200, 3),
+                    painter: CurvePainter(),
+                  ),
                   const SizedBox(
                     height: 15,
                   ),

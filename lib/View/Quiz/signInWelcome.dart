@@ -2,6 +2,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:quickalert/models/quickalert_type.dart';
+import 'package:quickalert/widgets/quickalert_dialog.dart';
 import 'package:quiz_game_dz/Model/users.dart';
 import 'package:quiz_game_dz/Services/quizServices.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -31,49 +33,16 @@ class login_pageWidgetState extends State<signInWelcome> {
   }
 
   void showAlertDialog(context) {
-    showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-              content: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Flexible(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        const Icon(
-                          Icons.warning,
-                          size: 31,
-                          color: Colors.green,
-                        ),
-                        const Text(
-                            textDirection: TextDirection.rtl,
-                            "\n خاصية تسجيل الدخول باستخدام فيسبوك غير متوفرة الآن، سيتم إضافتها في النسخ القادمة من التطبيق،  بدلا من ذلك استخدم تسجيل الدخول بإستخدام حساب غوغل.",
-                            style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 11,
-                                fontFamily: 'Kufi',
-                                fontWeight: FontWeight.bold)),
-                        Container(
-                          width: 0.0,
-                          height: 10.0,
-                        ),
-                        const Center(
-                          child: Text('بالتوفيق',
-                              style: TextStyle(
-                                  color: Colors.green,
-                                  fontSize: 11,
-                                  fontFamily: 'Kufi',
-                                  fontWeight: FontWeight.bold)),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ));
+    QuickAlert.show(
+      context: context,
+      type: QuickAlertType.warning,
+      confirmBtnText: 'OK',
+      titleColor: Colors.orange,
+      backgroundColor: Colors.white70,
+      confirmBtnColor: Colors.orange,
+      text:
+          "\n خاصية تسجيل الدخول باستخدام فيسبوك غير متوفرة الآن، سيتم إضافتها في النسخ القادمة من التطبيق،  بدلا من ذلك استخدم تسجيل الدخول بإستخدام حساب غوغل",
+    );
   }
 
   // and set ads
@@ -95,6 +64,7 @@ class login_pageWidgetState extends State<signInWelcome> {
             child: Column(
               // mainAxisAlignment: MainAxisAlignment.center,
               children: [
+                const SizedBox(height: 40),
                 Container(
                   height: 180,
                   width: 180,
@@ -183,7 +153,6 @@ class login_pageWidgetState extends State<signInWelcome> {
                             InkWell(
                               onTap: () async {
                                 showAlertDialog(context);
-                                
                               },
                               child: Ink(
                                 color: Color(0xFF3c599f),

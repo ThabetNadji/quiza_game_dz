@@ -3,7 +3,7 @@ description: A new Flutter project.
 
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 1.0.0+12
+version: 1.0.8+18
 
 environment:
   sdk: '>=2.19.0-151.0.dev <3.0.0'
@@ -41,7 +41,9 @@ dependencies:
   sleek_circular_slider: ^2.0.1
   font_awesome_flutter: ^10.3.0
   shimmer: ^2.0.0
-
+  flutter_custom_clippers: ^2.1.0
+  audioplayers: ^1.1.0
+  quickalert: ^1.0.1
 
 
   # The following adds the Cupertino Icons font to your application.
@@ -60,6 +62,7 @@ flutter:
         uses-material-design: true
         assets:     
                - assets/images/
+               - assets/music/
         fonts:
          - family: Kufi
            fonts:
