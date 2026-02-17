@@ -58,8 +58,8 @@ class _quizMainWidgetState extends State<quizMainLight> {
                 // ignore: deprecated_member_use
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    primary: Color.fromARGB(255, 22, 133, 66),
-                    onPrimary: const Color(0xFF63d471),
+                    backgroundColor: Color.fromARGB(255, 22, 133, 66),
+                    foregroundColor: const Color(0xFF63d471),
                   ),
                   onPressed: () {
                     //login_page login_page_ = new login_page();

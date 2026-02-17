@@ -1,12 +1,11 @@
+import 'dart:ui';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:quickalert/models/quickalert_type.dart';
-import 'package:quickalert/widgets/quickalert_dialog.dart';
 import 'package:quiz_game_dz/Services/quizServices.dart';
 import 'package:quiz_game_dz/View/Quiz/roleText.dart';
 import 'package:quiz_game_dz/View/Quiz/trimesterWidget.dart';
-
-import '../../main/CurvePainter.dart';
+import 'package:quiz_game_dz/design_system/ios_theme.dart';
+// ignore: library_prefixes
 import 'userGlobal.dart' as userGlobal;
 
 // ignore: must_be_immutable, camel_case_types
@@ -16,6 +15,7 @@ class quizTrimester extends StatefulWidget {
     courseName = course;
     trimester = trim;
   }
+  
   @override
   // ignore: library_private_types_in_public_api
   _quizTrimesterState createState() => _quizTrimesterState();
@@ -23,45 +23,42 @@ class quizTrimester extends StatefulWidget {
 
 // ignore: camel_case_types
 class _quizTrimesterState extends State<quizTrimester> {
-  @override
-  void initState() {
-    super.initState();
-  }
-
   quizServices quizeServe = quizServices();
 
-  /* 
-  void myVoid() {
-    print('show quiz rols');
-  }
-
-  showAlertDialog(BuildContext context) {
-    return const AlertDialog(
-      content: Text('hello world'),
-    );
-  }
-  */
-
   void _showDialog(BuildContext ctx) {
-    QuickAlert.show(
+    showCupertinoDialog(
       context: context,
-      type: QuickAlertType.info,
       barrierDismissible: true,
-      confirmBtnText: 'OK',
-      confirmBtnColor: Color.fromARGB(255, 6, 108, 9),
-      //backgroundColor: Colors.white70,
-      backgroundColor: Colors.white60,
-      //customAsset: 'assets/images/4.png',
-
-      widget: roleText(),
-      //leadingImage: 'assets/custom.gif',
-      //text: 'قواعد الإختبار و سلم التنقيط',
-      // " عذرا, ليس لديك القيمة الكافية من العملات لإجتياز هذا الإختبار (10 عملات على الأقل)، قم بالضغط على زر 'عملات إضافية' لجمع أكبر قدر من العملات لتتمكن من إجتياز أكبر عدد من الإختبارات ",
+      builder: (context) => BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+        child: CupertinoAlertDialog(
+          title: const Text(
+            'قواعد الإختبار',
+            style: TextStyle(fontFamily: 'Kufi', fontWeight: FontWeight.bold),
+          ),
+          content: const Padding(
+            padding: EdgeInsets.only(top: 12),
+            child: RoleText(),
+          ),
+          actions: [
+            CupertinoDialogAction(
+              isDefaultAction: true,
+              onPressed: () => Navigator.pop(context),
+              child: const Text(
+                'حسنا',
+                style: TextStyle(fontFamily: 'Kufi', fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
+    
     Widget trimWidget = trimesterWidget(
         'assets/images/no1.png', "1", widget.courseName, widget.trimester);
     Widget trimWidget2 = trimesterWidget(
@@ -70,122 +67,161 @@ class _quizTrimesterState extends State<quizTrimester> {
         'assets/images/no3.png', "3", widget.courseName, widget.trimester);
     var futureExams = quizeServe.getExames(widget.courseName, widget.trimester);
 
-    return Scaffold(
-        appBar: AppBar(
-          centerTitle: true,
-          title: Text("Bem Quiz Dz",
-              style: TextStyle(
-                  color: Colors.white,
-                  fontSize: MediaQuery.of(context).size.height * 0.025)),
+    return CupertinoPageScaffold(
+      backgroundColor: isDark ? IOSTheme.darkBackground : IOSTheme.lightBackground,
+      navigationBar: CupertinoNavigationBar(
+        backgroundColor: isDark 
+            ? IOSTheme.darkCardBackground.withOpacity(0.8) 
+            : CupertinoColors.white.withOpacity(0.8),
+        border: null,
+        middle: const Text(
+          'Bem Quiz Dz',
+          style: TextStyle(fontFamily: 'Kufi'),
         ),
-        body: SingleChildScrollView(
-          child: Stack(
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  const SizedBox(
-                    height: 20,
+      ),
+      child: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(IOSTheme.spacing4),
+          physics: const BouncingScrollPhysics(),
+          children: [
+            const SizedBox(height: 20),
+            
+            // Title
+            Directionality(
+              textDirection: TextDirection.rtl,
+              child: Text(
+                'إختبارات ${widget.trimester} في مادة ${widget.courseName}',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 20,
+                  color: CupertinoColors.systemOrange,
+                  fontFamily: 'Kufi',
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            
+            const SizedBox(height: 20),
+            
+            // Rules Button
+            Directionality(
+              textDirection: TextDirection.rtl,
+              child: CupertinoButton(
+                padding: EdgeInsets.zero,
+                onPressed: () => _showDialog(context),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
                   ),
-                  Center(
-                    child: Text(
-                      'إختبارات ${widget.trimester} في مادة ${widget.courseName}',
-                      style: TextStyle(
-                          fontSize: MediaQuery.of(context).size.height * 0.02,
-                          color: Colors.orange,
-                          fontFamily: 'Kufi',
-                          fontWeight: FontWeight.bold),
+                  decoration: BoxDecoration(
+                    color: CupertinoColors.systemGreen.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: CupertinoColors.systemGreen.withOpacity(0.3),
+                      width: 1.5,
                     ),
                   ),
-                  const SizedBox(
-                    height: 15,
-                  ),
-                  CustomPaint(
-                    size: const Size(200, 3),
-                    painter: CurvePainter(),
-                  ),
-                  const SizedBox(
-                    height: 15,
-                  ),
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      InkWell(
-                          onTap: () {
-                            return _showDialog(context);
-                          },
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            textDirection: TextDirection.rtl,
-                            children: [
-                              Text(' *إقرأ قواعد الإختبار و سلم التنقيط ',
-                                  textDirection: TextDirection.rtl,
-                                  style: TextStyle(
-                                      height: 1.5,
-                                      fontSize:
-                                          MediaQuery.of(context).size.height *
-                                              0.015,
-                                      color: Colors.green,
-                                      fontFamily: 'Kufi',
-                                      fontWeight: FontWeight.bold)),
-                              const Icon(Icons.live_help,
-                                  color: Colors.green, size: 17),
-                            ],
-                          ))
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: const [
+                      Icon(
+                        CupertinoIcons.info_circle_fill,
+                        color: CupertinoColors.systemGreen,
+                        size: 20,
+                      ),
+                      SizedBox(width: 10),
+                      Text(
+                        'إقرأ قواعد الإختبار و سلم التنقيط',
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: CupertinoColors.systemGreen,
+                          fontFamily: 'Kufi',
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ],
                   ),
-                  const SizedBox(
-                    height: 35,
-                  ),
-                  // loop for
-                  FutureBuilder(
-                    future: futureExams,
-                    builder: (context, snapshot) {
-                      if (snapshot.hasData) {
-                        int numberOfExams = snapshot.data;
-                        // to assure showing only 3 examns to the max
-                        if (numberOfExams > 3) {
-                          // ignore: unnecessary_statements
-                          numberOfExams == 3;
-                        }
-                        if (numberOfExams > 0) {
-                          return Column(
-                            children: <Widget>[
-                              for (int i = 0; i < numberOfExams; i++)
-                                i == 0
-                                    ? trimWidget
-                                    : i == 1
-                                        ? trimWidget2
-                                        : i == 2
-                                            ? trimWidget3
-                                            : const Text(
-                                                ' this text will never shown ... ')
-                            ],
-                          );
-                        } else {
-                          return Center(
-                            child: Text(
-                                ' ... لا يوجد اختبارات في هذا الفصل بعد ،سيتم إضافتها قريبا جدا ',
-                                textAlign: TextAlign.center,
-                                // ignore: prefer_const_constructors, unnecessary_new
-                                style: new TextStyle(
-                                    fontSize: 12.0,
-                                    color: Colors.white,
-                                    fontFamily: 'Kufi',
-                                    fontWeight: FontWeight.bold)),
-                          );
-                        }
-                      } else {
-                        return const CupertinoActivityIndicator();
-                      }
-                    },
-                  ),
-                ],
-              )
-            ],
-          ),
-        )); // end column
+                ),
+              ),
+            ),
+            
+            const SizedBox(height: 32),
+            
+            // Exams List
+            FutureBuilder(
+              future: futureExams,
+              builder: (context, snapshot) {
+                if (snapshot.hasData) {
+                  int numberOfExams = snapshot.data;
+                  
+                  if (numberOfExams > 3) {
+                    numberOfExams = 3;
+                  }
+                  
+                  if (numberOfExams > 0) {
+                    return Column(
+                      children: <Widget>[
+                        for (int i = 0; i < numberOfExams; i++)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: IOSTheme.spacing4),
+                            child: i == 0
+                                ? trimWidget
+                                : i == 1
+                                    ? trimWidget2
+                                    : trimWidget3,
+                          ),
+                      ],
+                    );
+                  } else {
+                    return Center(
+                      child: Container(
+                        padding: const EdgeInsets.all(24),
+                        decoration: BoxDecoration(
+                          color: (isDark ? CupertinoColors.white : CupertinoColors.black)
+                              .withOpacity(0.05),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Column(
+                          children: [
+                            Icon(
+                              CupertinoIcons.doc_text,
+                              size: 48,
+                              color: isDark 
+                                ? IOSTheme.darkTextSecondary 
+                                : IOSTheme.lightTextSecondary,
+                            ),
+                            const SizedBox(height: 16),
+                            const Text(
+                              'لا يوجد اختبارات في هذا الفصل بعد\nسيتم إضافتها قريبا جدا',
+                              textAlign: TextAlign.center,
+                              textDirection: TextDirection.rtl,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontFamily: 'Kufi',
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }
+                } else {
+                  return const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(40),
+                      child: CupertinoActivityIndicator(radius: 16),
+                    ),
+                  );
+                }
+              },
+            ),
+            
+            const SizedBox(height: 20),
+          ],
+        ),
+      ),
+    );
   }
 }

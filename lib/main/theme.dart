@@ -17,7 +17,9 @@ class ThemeProvider extends ChangeNotifier {
     primaryColor: Colors.black87,
     brightness: Brightness.dark,
     highlightColor: Colors.white,
-    backgroundColor: Colors.black54,
+    colorScheme: const ColorScheme.dark(
+      surface: Colors.black54,
+    ),
     textSelectionTheme:
         const TextSelectionThemeData(selectionColor: Colors.grey),
   );

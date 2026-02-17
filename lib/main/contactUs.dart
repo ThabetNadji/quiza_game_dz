@@ -1,233 +1,242 @@
-// ignore: file_names
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'CurvePainter.dart';
-import 'theme.dart';
-import 'package:provider/provider.dart';
+import 'package:quiz_game_dz/design_system/premium_card.dart';
+import 'package:quiz_game_dz/design_system/ios_theme.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+// ignore: camel_case_types
 class contactUs extends StatelessWidget {
-  String now = DateTime.now().year.toString();
+  const contactUs({Key? key}) : super(key: key);
 
-  _launchURL(String newUrl) async {
-    String url = newUrl;
-    print('------>>>>');
-
-    if (await canLaunch(url)) {
-      print('url opned ...');
-      // ignore: deprecated_member_use
-      await launch(url);
-    } else {
-      print('cant open this url ...');
-      throw 'Could not launch $url';
+  Future<void> _launchURL(String urlString) async {
+    final Uri url = Uri.parse(urlString);
+    if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+      debugPrint('Could not launch $urlString');
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<ThemeProvider>(builder: (context, value, child) {
-      return Scaffold(
-        body: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 50),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            SizedBox(
-              height: MediaQuery.of(context).size.width / 35,
-            ),
-            Text('-  تواصل معنا :',
-                textDirection: TextDirection.rtl,
-                style: TextStyle(
-                    fontSize: MediaQuery.of(context).size.height * 0.018,
-                    //color: Colors.green,
-                    fontFamily: 'Kufi',
-                    fontWeight: FontWeight.bold)),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 15),
-              child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      children: [
-                        Image(
-                          image: const AssetImage(
-                              'assets/images/facebook_image.jpeg'),
-                          height: MediaQuery.of(context).size.height / 15,
-                          width: MediaQuery.of(context).size.width / 8,
-                        ),
-                        InkWell(
-                            child: Text('صفحتنا على الفايسبوك',
-                                style: TextStyle(
-                                    fontFamily: 'Kufi',
-                                    fontSize:
-                                        MediaQuery.of(context).size.width / 35,
-                                    fontWeight: FontWeight.bold)),
-                            // ignore: deprecated_member_use
-                            onTap: () => launch(
-                                'https://www.facebook.com/profile.php?id=100067791386888')),
-                      ],
-                    ),
-                    Column(
-                      children: [
-                        Image(
-                          image: const AssetImage('assets/images/at.png'),
-                          height: MediaQuery.of(context).size.height / 15,
-                          width: MediaQuery.of(context).size.width / 8,
-                        ),
-                        Column(
-                          children: [
-                            Text('البريد الإلكتروني',
-                                style: TextStyle(
-                                    fontFamily: 'Kufi',
-                                    fontSize:
-                                        MediaQuery.of(context).size.width / 35,
-                                    fontWeight: FontWeight.bold)),
-                            SelectableText('myeducappse@gmail.com',
-                                style: TextStyle(
-                                    fontFamily: 'Kufi',
-                                    fontSize:
-                                        MediaQuery.of(context).size.width / 25,
-                                    color: Colors.green,
-                                    fontWeight: FontWeight.bold)),
-                          ],
-                        )
-                      ],
-                    )
-                  ]),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 10),
-              child: InkWell(
-                  child: Text(' : سياسة الخصوصية -',
-                      style: TextStyle(
-                          fontFamily: 'Kufi',
-                          fontSize: MediaQuery.of(context).size.width / 28,
-                          fontWeight: FontWeight.bold)),
-                  // ignore: deprecated_member_use
-                  onTap: () => launch(
-                      'https://examensdz.blogspot.com/2021/05/privacy-policy-nadji-thabet-built.html')),
-            ),
+    final brightness = CupertinoTheme.brightnessOf(context);
+    final isDark = brightness == Brightness.dark;
 
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 10),
-              child: InkWell(
-                  child: Text(' : قيمنا على متجر التطبيقات -',
-                      style: TextStyle(
-                          fontFamily: 'Kufi',
-                          fontSize: MediaQuery.of(context).size.width / 28,
-                          fontWeight: FontWeight.bold)),
-                  // ignore: deprecated_member_use
-                  onTap: () => launch(
-                      'https://play.google.com/store/apps/details?id=com.examens.quiz_game_dz')),
-            ),
-            //Divider(height: 10, endIndent: 50, indent: 50, color: Colors.white),
-            Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 30, vertical: 30),
-                child: Container(
-                  height: 40,
-                  width: 275,
-                  decoration: BoxDecoration(
-                      color: Colors.green,
-                      borderRadius: BorderRadius.circular(5)),
-                  child: Row(
-                    children: [
-                      TextButton.icon(
-                          onPressed: () => _launchURL(
-                              'https://play.google.com/store/apps/details?id=com.Premaire.ExamensDZ'),
-                          icon: const Icon(
-                            Icons.file_download,
-                            color: Colors.orange,
-                          ),
-                          label: const Text('')),
-                      Text('  تحميل تطبيقنا الخاص بالتعليم الابتدائي    ',
-                          textDirection: TextDirection.rtl,
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontSize:
-                                  MediaQuery.of(context).size.height * 0.010,
-                              fontFamily: 'Kufi',
-                              fontWeight: FontWeight.bold)),
-                    ],
+    return CupertinoPageScaffold(
+      backgroundColor: isDark ? IOSTheme.darkBackground : IOSTheme.lightBackground,
+      navigationBar: CupertinoNavigationBar(
+        middle: const Text('تواصل معنا', style: TextStyle(fontFamily: 'Kufi')),
+        backgroundColor: isDark 
+            ? IOSTheme.darkCardBackground.withOpacity(0.8) 
+            : CupertinoColors.white.withOpacity(0.8),
+        border: null,
+      ),
+      child: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(IOSTheme.spacing4),
+          physics: const BouncingScrollPhysics(),
+          children: [
+            _buildSectionHeader('تابعنا', isDark),
+            PremiumCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                   _buildListTile(
+                    context,
+                    title: 'صفحتنا على الفايسبوك',
+                    icon: FontAwesomeIcons.facebook,
+                    iconColor: const Color(0xFF1877F2),
+                    onTap: () => _launchURL('https://www.facebook.com/profile.php?id=100067791386888'),
+                    isLast: false,
+                    isDark: isDark,
                   ),
-                )),
-            Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 30, vertical: 30),
-                child: Container(
-                  height: 40,
-                  width: 275,
-                  decoration: BoxDecoration(
-                      color: Colors.green,
-                      borderRadius: BorderRadius.circular(5)),
-                  child: Row(
-                    children: [
-                      TextButton.icon(
-                          onPressed: () => _launchURL(
-                              'https://play.google.com/store/apps/details?id=com.Moyenne.ExamensDZ'),
-                          icon: const Icon(
-                            Icons.file_download,
-                            color: Colors.orange,
-                          ),
-                          label: const Text('')),
-                      Text('  تحميل تطبيقنا الخاص بالتعليم المتوسط    ',
-                          textDirection: TextDirection.rtl,
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontSize:
-                                  MediaQuery.of(context).size.height * 0.010,
-                              fontFamily: 'Kufi',
-                              fontWeight: FontWeight.bold)),
-                    ],
+                  _buildDivider(isDark),
+                  _buildListTile(
+                    context,
+                    title: 'myeducappse@gmail.com',
+                    icon: CupertinoIcons.mail_solid,
+                    iconColor: CupertinoColors.systemGreen,
+                    onTap: () => _launchURL('mailto:myeducappse@gmail.com'),
+                    isLast: true,
+                    isDark: isDark,
                   ),
-                )),
-            Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 30, vertical: 30),
-                child: Container(
-                  height: 40,
-                  width: 275,
-                  decoration: BoxDecoration(
-                      color: Colors.green,
-                      borderRadius: BorderRadius.circular(5)),
-                  child: Row(
-                    children: [
-                      TextButton.icon(
-                          onPressed: () => _launchURL(
-                              'https://play.google.com/store/apps/details?id=com.Secondaire.ExamensDZ'),
-                          icon: const Icon(
-                            Icons.file_download,
-                            color: Colors.orange,
-                          ),
-                          label: const Text('')),
-                      Text('  تحميل تطبيقنا الخاص بالتعليم الثانوي    ',
-                          textDirection: TextDirection.rtl,
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontSize:
-                                  MediaQuery.of(context).size.height * 0.010,
-                              fontFamily: 'Kufi',
-                              fontWeight: FontWeight.bold)),
-                    ],
-                  ),
-                )),
-
-            //padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 30),
-            SizedBox(
-              width: MediaQuery.of(context).size.width / 1.25,
-              height: 5, //Use of SizedBox
-              child: CustomPaint(
-                size: const Size(200, 3),
-                painter: CurvePainter(),
+                ],
               ),
             ),
+
+            const SizedBox(height: IOSTheme.spacing6),
+
+            _buildSectionHeader('تطبيقاتنا التعليمية', isDark),
+            PremiumCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  _buildListTile(
+                    context,
+                    title: 'التعليم الابتدائي',
+                    icon: FontAwesomeIcons.shapes, 
+                    iconColor: CupertinoColors.systemOrange,
+                    onTap: () => _launchURL('https://play.google.com/store/apps/details?id=com.Premaire.ExamensDZ'),
+                    isLast: false,
+                    isDark: isDark,
+                  ),
+                  _buildDivider(isDark),
+                  _buildListTile(
+                    context,
+                    title: 'التعليم المتوسط',
+                    icon: FontAwesomeIcons.bookOpen,
+                    iconColor: CupertinoColors.systemBlue,
+                    onTap: () => _launchURL('https://play.google.com/store/apps/details?id=com.Moyenne.ExamensDZ'),
+                    isLast: false,
+                    isDark: isDark,
+                  ),
+                  _buildDivider(isDark),
+                  _buildListTile(
+                    context,
+                    title: 'التعليم الثانوي',
+                    icon: FontAwesomeIcons.graduationCap,
+                    iconColor: CupertinoColors.systemPurple,
+                    onTap: () => _launchURL('https://play.google.com/store/apps/details?id=com.Secondaire.ExamensDZ'),
+                    isLast: true,
+                    isDark: isDark,
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: IOSTheme.spacing6),
+
+            _buildSectionHeader('معلومات التطبيق', isDark),
+             PremiumCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                   _buildListTile(
+                    context,
+                    title: 'قيم التطبيق',
+                    icon: CupertinoIcons.star_fill,
+                    iconColor: CupertinoColors.systemYellow,
+                    onTap: () => _launchURL('https://play.google.com/store/apps/details?id=com.examens.quiz_game_dz'),
+                    isLast: false,
+                    isDark: isDark,
+                  ),
+                  _buildDivider(isDark),
+                  _buildListTile(
+                    context,
+                    title: 'سياسة الخصوصية',
+                    icon: CupertinoIcons.lock_shield_fill,
+                    iconColor: CupertinoColors.systemGrey,
+                    onTap: () => _launchURL('https://examensdz.blogspot.com/2021/05/privacy-policy-nadji-thabet-built.html'),
+                    isLast: true,
+                    isDark: isDark,
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 40),
             Center(
-                child: Text('$now  ExamensDZ  جميع الحقوق محفوظة    ',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                        fontFamily: 'Kufi',
-                        fontSize: MediaQuery.of(context).size.height * 0.012,
-                        fontWeight: FontWeight.bold))),
-          ]),
+              child: Text(
+                'ExamensDZ ${DateTime.now().year} © جميع الحقوق محفوظة',
+                style: TextStyle(
+                  fontFamily: 'Kufi',
+                  color: isDark ? IOSTheme.darkTextSecondary : IOSTheme.lightTextSecondary,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+          ],
         ),
-      );
-    });
+      ),
+    );
+  }
+
+  Widget _buildSectionHeader(String title, bool isDark) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 16, bottom: 8, right: 16),
+      child: Text(
+        title,
+        textAlign: TextAlign.right,
+        style: TextStyle(
+          fontFamily: 'Kufi',
+          fontSize: 13,
+          color: isDark ? IOSTheme.darkTextSecondary : IOSTheme.lightTextSecondary,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDivider(bool isDark) {
+    return Divider(
+      height: 1,
+      thickness: 1,
+      indent: 56, 
+      color: isDark ? CupertinoColors.systemGrey6.darkColor : CupertinoColors.systemGrey5,
+    );
+  }
+
+  Widget _buildListTile(
+    BuildContext context, {
+    required String title,
+    required IconData icon,
+    required Color iconColor,
+    required VoidCallback onTap,
+    required bool isLast,
+    required bool isDark,
+  }) {
+    return CupertinoButton(
+      padding: EdgeInsets.zero,
+      onPressed: onTap,
+      child: Container(
+        height: 56,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: const BoxDecoration(
+          color: Colors.transparent, 
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.end, // RTL Alignment
+          children: [
+             // Chevron (Left side in RTL visual flow if we want native feel, or allow system RTL)
+            Icon(
+              CupertinoIcons.chevron_left, 
+              size: 20, 
+              color: isDark ? CupertinoColors.systemGrey : CupertinoColors.systemGrey3
+            ),
+             const Spacer(),
+            // Text
+            Text(
+              title,
+              textAlign: TextAlign.right, // RTL
+              style: TextStyle(
+                fontFamily: 'Kufi',
+                fontSize: 15, // Slightly smaller for better fit
+                color: isDark ? IOSTheme.darkTextPrimary : IOSTheme.lightTextPrimary,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            
+            const SizedBox(width: 16),
+
+            // Icon Box
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: iconColor.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Center(
+                child: Icon(
+                  icon,
+                  color: iconColor,
+                  size: 18,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

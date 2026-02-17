@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -97,18 +98,19 @@ class _MyEduAppState extends State<MyEduApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     Get.put(GetController);
     Get.put(GetSounds);
-    //Get.put(HomePageController());
 
-    Widget mainWidget = MediaQuery(
-        data: const MediaQueryData(),
-        child: Consumer<ThemeProvider>(
-          builder: (context, value, child) {
-            return MaterialApp(
-                debugShowCheckedModeBanner: true,
-                theme: value.darkTheme,
-                home: HomePage());
-          },
-        ));
-    return mainWidget;
+    return CupertinoApp(
+      debugShowCheckedModeBanner: false,
+      localizationsDelegates: const [
+        DefaultMaterialLocalizations.delegate,
+        DefaultCupertinoLocalizations.delegate,
+        DefaultWidgetsLocalizations.delegate,
+      ],
+      theme: const CupertinoThemeData(
+        primaryColor: CupertinoColors.systemGreen,
+        brightness: Brightness.dark,
+      ),
+      home: HomePage(),
+    );
   }
 }

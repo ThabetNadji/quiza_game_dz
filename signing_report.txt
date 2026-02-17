@@ -1,0 +1,188 @@
+
+> Configure project :app
+
+> Task :app:signingReport
+Variant: debug
+Config: debug
+Store: C:\Users\Abderrahmane ANSER\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: 29:3A:D1:B1:FF:22:15:BB:B0:1A:2A:0F:53:3A:72:61
+SHA1: A4:65:AD:85:62:0C:AD:19:7C:E1:5B:7D:8D:34:41:15:C4:D6:D7:4A
+SHA-256: 15:32:A0:11:82:39:67:CF:1E:D3:82:B0:B5:F0:11:E8:7F:0D:18:C8:31:DC:A1:97:EB:E7:07:A4:85:C8:64:A3
+Valid until: Tuesday, July 7, 2054
+----------
+Variant: release
+Config: release
+Store: null
+Alias: null
+----------
+Variant: profile
+Config: debug
+Store: C:\Users\Abderrahmane ANSER\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: 29:3A:D1:B1:FF:22:15:BB:B0:1A:2A:0F:53:3A:72:61
+SHA1: A4:65:AD:85:62:0C:AD:19:7C:E1:5B:7D:8D:34:41:15:C4:D6:D7:4A
+SHA-256: 15:32:A0:11:82:39:67:CF:1E:D3:82:B0:B5:F0:11:E8:7F:0D:18:C8:31:DC:A1:97:EB:E7:07:A4:85:C8:64:A3
+Valid until: Tuesday, July 7, 2054
+----------
+Variant: debugAndroidTest
+Config: debug
+Store: C:\Users\Abderrahmane ANSER\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: 29:3A:D1:B1:FF:22:15:BB:B0:1A:2A:0F:53:3A:72:61
+SHA1: A4:65:AD:85:62:0C:AD:19:7C:E1:5B:7D:8D:34:41:15:C4:D6:D7:4A
+SHA-256: 15:32:A0:11:82:39:67:CF:1E:D3:82:B0:B5:F0:11:E8:7F:0D:18:C8:31:DC:A1:97:EB:E7:07:A4:85:C8:64:A3
+Valid until: Tuesday, July 7, 2054
+----------
+
+> Task :audioplayers_android:signingReport
+Variant: debugAndroidTest
+Config: debug
+Store: C:\Users\Abderrahmane ANSER\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: 29:3A:D1:B1:FF:22:15:BB:B0:1A:2A:0F:53:3A:72:61
+SHA1: A4:65:AD:85:62:0C:AD:19:7C:E1:5B:7D:8D:34:41:15:C4:D6:D7:4A
+SHA-256: 15:32:A0:11:82:39:67:CF:1E:D3:82:B0:B5:F0:11:E8:7F:0D:18:C8:31:DC:A1:97:EB:E7:07:A4:85:C8:64:A3
+Valid until: Tuesday, July 7, 2054
+----------
+
+> Task :connectivity_plus:signingReport
+Variant: debugAndroidTest
+Config: debug
+Store: C:\Users\Abderrahmane ANSER\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: 29:3A:D1:B1:FF:22:15:BB:B0:1A:2A:0F:53:3A:72:61
+SHA1: A4:65:AD:85:62:0C:AD:19:7C:E1:5B:7D:8D:34:41:15:C4:D6:D7:4A
+SHA-256: 15:32:A0:11:82:39:67:CF:1E:D3:82:B0:B5:F0:11:E8:7F:0D:18:C8:31:DC:A1:97:EB:E7:07:A4:85:C8:64:A3
+Valid until: Tuesday, July 7, 2054
+----------
+
+> Task :firebase_auth:signingReport
+Variant: debugAndroidTest
+Config: debug
+Store: C:\Users\Abderrahmane ANSER\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: 29:3A:D1:B1:FF:22:15:BB:B0:1A:2A:0F:53:3A:72:61
+SHA1: A4:65:AD:85:62:0C:AD:19:7C:E1:5B:7D:8D:34:41:15:C4:D6:D7:4A
+SHA-256: 15:32:A0:11:82:39:67:CF:1E:D3:82:B0:B5:F0:11:E8:7F:0D:18:C8:31:DC:A1:97:EB:E7:07:A4:85:C8:64:A3
+Valid until: Tuesday, July 7, 2054
+----------
+
+> Task :firebase_core:signingReport
+Variant: debugAndroidTest
+Config: debug
+Store: C:\Users\Abderrahmane ANSER\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: 29:3A:D1:B1:FF:22:15:BB:B0:1A:2A:0F:53:3A:72:61
+SHA1: A4:65:AD:85:62:0C:AD:19:7C:E1:5B:7D:8D:34:41:15:C4:D6:D7:4A
+SHA-256: 15:32:A0:11:82:39:67:CF:1E:D3:82:B0:B5:F0:11:E8:7F:0D:18:C8:31:DC:A1:97:EB:E7:07:A4:85:C8:64:A3
+Valid until: Tuesday, July 7, 2054
+----------
+
+> Task :firebase_storage:signingReport
+Variant: debugAndroidTest
+Config: debug
+Store: C:\Users\Abderrahmane ANSER\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: 29:3A:D1:B1:FF:22:15:BB:B0:1A:2A:0F:53:3A:72:61
+SHA1: A4:65:AD:85:62:0C:AD:19:7C:E1:5B:7D:8D:34:41:15:C4:D6:D7:4A
+SHA-256: 15:32:A0:11:82:39:67:CF:1E:D3:82:B0:B5:F0:11:E8:7F:0D:18:C8:31:DC:A1:97:EB:E7:07:A4:85:C8:64:A3
+Valid until: Tuesday, July 7, 2054
+----------
+
+> Task :flutter_facebook_auth:signingReport
+Variant: debugAndroidTest
+Config: debug
+Store: C:\Users\Abderrahmane ANSER\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: 29:3A:D1:B1:FF:22:15:BB:B0:1A:2A:0F:53:3A:72:61
+SHA1: A4:65:AD:85:62:0C:AD:19:7C:E1:5B:7D:8D:34:41:15:C4:D6:D7:4A
+SHA-256: 15:32:A0:11:82:39:67:CF:1E:D3:82:B0:B5:F0:11:E8:7F:0D:18:C8:31:DC:A1:97:EB:E7:07:A4:85:C8:64:A3
+Valid until: Tuesday, July 7, 2054
+----------
+
+> Task :flutter_pdfview:signingReport
+Variant: debugAndroidTest
+Config: debug
+Store: C:\Users\Abderrahmane ANSER\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: 29:3A:D1:B1:FF:22:15:BB:B0:1A:2A:0F:53:3A:72:61
+SHA1: A4:65:AD:85:62:0C:AD:19:7C:E1:5B:7D:8D:34:41:15:C4:D6:D7:4A
+SHA-256: 15:32:A0:11:82:39:67:CF:1E:D3:82:B0:B5:F0:11:E8:7F:0D:18:C8:31:DC:A1:97:EB:E7:07:A4:85:C8:64:A3
+Valid until: Tuesday, July 7, 2054
+----------
+
+> Task :fluttertoast:signingReport
+Variant: debugAndroidTest
+Config: debug
+Store: C:\Users\Abderrahmane ANSER\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: 29:3A:D1:B1:FF:22:15:BB:B0:1A:2A:0F:53:3A:72:61
+SHA1: A4:65:AD:85:62:0C:AD:19:7C:E1:5B:7D:8D:34:41:15:C4:D6:D7:4A
+SHA-256: 15:32:A0:11:82:39:67:CF:1E:D3:82:B0:B5:F0:11:E8:7F:0D:18:C8:31:DC:A1:97:EB:E7:07:A4:85:C8:64:A3
+Valid until: Tuesday, July 7, 2054
+----------
+
+> Task :google_mobile_ads:signingReport
+Variant: debugAndroidTest
+Config: debug
+Store: C:\Users\Abderrahmane ANSER\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: 29:3A:D1:B1:FF:22:15:BB:B0:1A:2A:0F:53:3A:72:61
+SHA1: A4:65:AD:85:62:0C:AD:19:7C:E1:5B:7D:8D:34:41:15:C4:D6:D7:4A
+SHA-256: 15:32:A0:11:82:39:67:CF:1E:D3:82:B0:B5:F0:11:E8:7F:0D:18:C8:31:DC:A1:97:EB:E7:07:A4:85:C8:64:A3
+Valid until: Tuesday, July 7, 2054
+----------
+
+> Task :google_sign_in_android:signingReport
+Variant: debugAndroidTest
+Config: debug
+Store: C:\Users\Abderrahmane ANSER\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: 29:3A:D1:B1:FF:22:15:BB:B0:1A:2A:0F:53:3A:72:61
+SHA1: A4:65:AD:85:62:0C:AD:19:7C:E1:5B:7D:8D:34:41:15:C4:D6:D7:4A
+SHA-256: 15:32:A0:11:82:39:67:CF:1E:D3:82:B0:B5:F0:11:E8:7F:0D:18:C8:31:DC:A1:97:EB:E7:07:A4:85:C8:64:A3
+Valid until: Tuesday, July 7, 2054
+----------
+
+> Task :path_provider_android:signingReport
+Variant: debugAndroidTest
+Config: debug
+Store: C:\Users\Abderrahmane ANSER\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: 29:3A:D1:B1:FF:22:15:BB:B0:1A:2A:0F:53:3A:72:61
+SHA1: A4:65:AD:85:62:0C:AD:19:7C:E1:5B:7D:8D:34:41:15:C4:D6:D7:4A
+SHA-256: 15:32:A0:11:82:39:67:CF:1E:D3:82:B0:B5:F0:11:E8:7F:0D:18:C8:31:DC:A1:97:EB:E7:07:A4:85:C8:64:A3
+Valid until: Tuesday, July 7, 2054
+----------
+
+> Task :shared_preferences_android:signingReport
+Variant: debugAndroidTest
+Config: debug
+Store: C:\Users\Abderrahmane ANSER\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: 29:3A:D1:B1:FF:22:15:BB:B0:1A:2A:0F:53:3A:72:61
+SHA1: A4:65:AD:85:62:0C:AD:19:7C:E1:5B:7D:8D:34:41:15:C4:D6:D7:4A
+SHA-256: 15:32:A0:11:82:39:67:CF:1E:D3:82:B0:B5:F0:11:E8:7F:0D:18:C8:31:DC:A1:97:EB:E7:07:A4:85:C8:64:A3
+Valid until: Tuesday, July 7, 2054
+----------
+
+> Task :url_launcher_android:signingReport
+Variant: debugAndroidTest
+Config: debug
+Store: C:\Users\Abderrahmane ANSER\.android\debug.keystore
+Alias: AndroidDebugKey
+MD5: 29:3A:D1:B1:FF:22:15:BB:B0:1A:2A:0F:53:3A:72:61
+SHA1: A4:65:AD:85:62:0C:AD:19:7C:E1:5B:7D:8D:34:41:15:C4:D6:D7:4A
+SHA-256: 15:32:A0:11:82:39:67:CF:1E:D3:82:B0:B5:F0:11:E8:7F:0D:18:C8:31:DC:A1:97:EB:E7:07:A4:85:C8:64:A3
+Valid until: Tuesday, July 7, 2054
+----------
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 8.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+See https://docs.gradle.org/7.6/userguide/command_line_interface.html#sec:command_line_warnings
+
+BUILD SUCCESSFUL in 1s
+14 actionable tasks: 14 executed

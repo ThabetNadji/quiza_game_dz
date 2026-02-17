@@ -1,195 +1,266 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:quiz_game_dz/Services/quizServices.dart';
-import 'package:sleek_circular_slider/sleek_circular_slider.dart';
+import 'package:quiz_game_dz/design_system/premium_card.dart';
+import 'package:quiz_game_dz/design_system/ios_theme.dart';
+// ignore: library_prefixes
 import 'userGlobal.dart' as userGlobal;
-import 'package:shimmer/shimmer.dart';
 
-class statisticTrim1 extends StatelessWidget {
+class StatisticTrim1 extends StatelessWidget {
   final quizServices _quizService = quizServices();
-  String scoreInTrim = "0";
+  final Color accentColor = CupertinoColors.systemGreen;
+
+  StatisticTrim1({Key? key}) : super(key: key);
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-        margin: const EdgeInsets.only(left: 15.0, right: 15),
-        child: Table(children: [
-          const TableRow(
-              decoration: BoxDecoration(color: Colors.green),
-              children: [
-                Center(
-                  child: Text(''),
+    final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
+    
+    return PremiumCard(
+      child: Column(
+        children: [
+          // Header
+          _buildHeader(isDark),
+          
+          const SizedBox(height: IOSTheme.spacing4),
+          
+          // Stats Row
+          _buildStatsRow(context, isDark),
+          
+          const SizedBox(height: IOSTheme.spacing5),
+          
+          // Progress Circle
+          _buildProgressCircle(context, isDark),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHeader(bool isDark) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: accentColor.withOpacity(0.15),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(
+              CupertinoIcons.book_fill,
+              color: accentColor,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'الفصل الأول',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+                color: isDark ? IOSTheme.darkTextPrimary : IOSTheme.lightTextPrimary,
+                fontFamily: 'Kufi',
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatsRow(BuildContext context, bool isDark) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: accentColor.withOpacity(0.08),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              CupertinoIcons.checkmark_circle_fill,
+              color: accentColor,
+              size: 20,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'عدد الإختبارات المنجزة',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: isDark ? IOSTheme.darkTextSecondary : IOSTheme.lightTextSecondary,
+                  fontFamily: 'Kufi',
                 ),
-                Text('الفصل الأول',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13.0,
-                      //color: Colors.orange,
-                      fontFamily: 'Kufi',
-                    )),
-              ]),
-          TableRow(children: [
-            Center(
-              // x , y
-              child: FutureBuilder(
-                future: _quizService.getExamNumberOfTrim(
-                    userGlobal.getUserInfo().getUserID(), 'first_trim'), // x
-                builder: (context, snapshot) {
-                  if (snapshot.hasData) {
-                    // there is some data
-                    if (snapshot.data.toString() != '-1') {
-                      //return Text(snapshot.data.toString());
-                      return FutureBuilder(
-                        future: _quizService
-                            .getNumberOfExamsInTrim('first_trim'), // y
-                        builder: (context, _snapshot) {
-                          if (_snapshot.hasData) {
-                            if (_snapshot.data.toString() != '-1') {
-                              scoreInTrim = _snapshot.data.toString();
-                              return Text(
-                                ' ${_snapshot.data} / ${snapshot.data}',
-                                style: const TextStyle(
-                                  fontSize: 13.0,
-                                  //color: Colors.orange,
+              ),
+            ),
+            const SizedBox(width: 8),
+            FutureBuilder(
+              future: _quizService.getExamNumberOfTrim(
+                userGlobal.getUserInfo().getUserID(),
+                'first_trim',
+              ),
+              builder: (context, snapshot) {
+                if (snapshot.hasData && snapshot.data.toString() != '-1') {
+                  return FutureBuilder(
+                    future: _quizService.getNumberOfExamsInTrim('first_trim'),
+                    builder: (context, totalSnapshot) {
+                      if (totalSnapshot.hasData && totalSnapshot.data.toString() != '-1') {
+                        return Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: accentColor.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            '${snapshot.data} / ${totalSnapshot.data}',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: accentColor,
+                              fontFamily: 'Kufi',
+                            ),
+                          ),
+                        );
+                      }
+                      return _buildLoadingBadge();
+                    },
+                  );
+                }
+                return _buildLoadingBadge();
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildProgressCircle(BuildContext context, bool isDark) {
+    return FutureBuilder(
+      future: _quizService.getScoreOfTrim(
+        userGlobal.getUserInfo().getUserID(),
+        'first_trim',
+      ),
+      builder: (context, scoreSnapshot) {
+        if (scoreSnapshot.hasData && scoreSnapshot.data.toString() != '-1') {
+          return FutureBuilder(
+            future: _quizService.getNumberOfExamsInTrim('first_trim'),
+            builder: (context, totalSnapshot) {
+              if (totalSnapshot.hasData && totalSnapshot.data.toString() != '-1') {
+                int totalExams = int.parse(totalSnapshot.data.toString());
+                int maxScore = totalExams * 20;
+                double percentage = (scoreSnapshot.data / maxScore) * 100;
+                
+                return Column(
+                  children: [
+                    SizedBox(
+                      width: 160,
+                      height: 160,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          // Background circle
+                          SizedBox(
+                            width: 160,
+                            height: 160,
+                            child: CircularProgressIndicator(
+                              value: 1.0,
+                              strokeWidth: 12,
+                              backgroundColor: Colors.transparent,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                (isDark ? CupertinoColors.white : CupertinoColors.black)
+                                    .withOpacity(0.1),
+                              ),
+                            ),
+                          ),
+                          // Progress circle
+                          SizedBox(
+                            width: 160,
+                            height: 160,
+                            child: CircularProgressIndicator(
+                              value: percentage / 100,
+                              strokeWidth: 12,
+                              backgroundColor: Colors.transparent,
+                              valueColor: AlwaysStoppedAnimation<Color>(accentColor),
+                              strokeCap: StrokeCap.round,
+                            ),
+                          ),
+                          // Center text
+                          Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                '${percentage.toStringAsFixed(1)}%',
+                                style: TextStyle(
+                                  fontSize: 32,
+                                  fontWeight: FontWeight.bold,
+                                  color: accentColor,
                                   fontFamily: 'Kufi',
-                                  color: Colors.white,
-                                  //fontWeight: FontWeight.bold
                                 ),
-                                textDirection: TextDirection.rtl,
-                              );
-                            } else {
-                              // there is a data but an error occured will processing
-                              return const Text('something went wrong ...');
-                            }
-                          } else {
-                            print('waiting getNumberOfExamsInTrim');
-                            return const Text(''); // no data to load
-                          }
-                        },
-                      );
-                    } else {
-                      // there is a data but an error occured will processing
-                      return Text('something went wrong ...');
-                    }
-                  } else {
-                    print('waiting getExamNumberOfTrim');
-                    return Shimmer.fromColors(
-                      baseColor: Colors.black45,
-                      highlightColor: Color.fromARGB(255, 190, 190, 190),
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: const BoxDecoration(
-                            color: Color.fromARGB(31, 73, 73, 73),
-                            borderRadius: BorderRadius.all(Radius.circular(5))),
-                        //width: 48.0,
-                        height: 18.0,
-                        //color: Colors.black54,
-                      ),
-                    );
-                  }
-                },
-              ),
-            ),
-            Text(
-              '  عدد الإختبارات المنجزة  ',
-              style: TextStyle(
-                //fontWeight: FontWeight.bold,
-                fontSize: MediaQuery.of(context).size.height * 0.015, //13
-                color: Colors.white,
-                fontFamily: 'Kufi',
-              ),
-              textDirection: TextDirection.rtl,
-            ),
-          ]),
-          TableRow(children: [
-            Center(
-              child: FutureBuilder(
-                future: _quizService.getScoreOfTrim(
-                    userGlobal.getUserInfo().getUserID(), 'first_trim'),
-                builder: (context, snapshot) {
-                  if (snapshot.hasData) {
-                    if (snapshot.data.toString() != '-1') {
-                      return FutureBuilder(
-                        future: _quizService
-                            .getNumberOfExamsInTrim('first_trim'), // y
-                        builder: (context, _snapshot) {
-                          if (_snapshot.hasData) {
-                            if (_snapshot.data.toString() != '-1') {
-                              scoreInTrim = _snapshot.data.toString();
-                              int xy = int.parse(scoreInTrim);
-                              int _xy = xy * 20; // la some du notes
-                              String xy_ = _xy.toString();
-                              double userNote = (snapshot.data / _xy) * 100;
-                              return SizedBox(
-                                height:
-                                    MediaQuery.of(context).size.height * 0.17,
-                                child: SleekCircularSlider(
-                                  appearance: CircularSliderAppearance(
-                                      customColors: CustomSliderColors(
-                                        trackColor: Colors.grey[300],
-                                        progressBarColor: Colors.green,
-                                        shadowColor: Colors.lightGreenAccent,
-                                      ),
-                                      infoProperties: InfoProperties(
-                                          mainLabelStyle: TextStyle(
-                                        fontSize:
-                                            MediaQuery.of(context).size.height *
-                                                0.03, //13
-                                        color: Colors.green,
-                                        fontFamily: 'Kufi',
-                                      )),
-                                      animationEnabled: true,
-                                      customWidths: CustomSliderWidths(
-                                          progressBarWidth: 10)),
-                                  min: 0.0,
-                                  max: 100,
-                                  initialValue: userNote / 1,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'نسبة التقدم',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: isDark 
+                                    ? IOSTheme.darkTextSecondary 
+                                    : IOSTheme.lightTextSecondary,
+                                  fontFamily: 'Kufi',
                                 ),
-                              );
-                            } else {
-                              // there is a data but an error occured will processing
-                              return Text('something went wrong ...');
-                            }
-                          } else {
-                            print('waiting getNumberOfExamsInTrim');
-                            return SizedBox(
-                              height: MediaQuery.of(context).size.height * 0.17,
-                              child: const Text(''),
-                            );
-                          }
-                        },
-                      );
-                    } else {
-                      return const Text('something went wrong ...');
-                    }
-                  } else {
-                    print('waiting getExamNumberOfTrim');
-                    return Shimmer.fromColors(
-                      baseColor: Colors.black45,
-                      highlightColor: const Color.fromARGB(255, 190, 190, 190),
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: const BoxDecoration(
-                            color: Color.fromARGB(31, 105, 99, 99),
-                            borderRadius: BorderRadius.all(Radius.circular(5))),
-                        //width: 48.0,
-                        height: MediaQuery.of(context).size.height * 0.17, //100
-                        //color: Colors.black54,
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
-                    );
-                  }
-                },
-              ),
-            ),
-            Text(
-              ' \n \n نسبة التقدم  ',
-              style: TextStyle(
-                //fontWeight: FontWeight.bold,
-                fontSize: MediaQuery.of(context).size.height * 0.015, //13
-                //color: Colors.orange,
-                fontFamily: 'Kufi',
-              ),
-              textDirection: TextDirection.rtl,
-            ),
-          ]),
-        ]));
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      '${scoreSnapshot.data} / $maxScore نقطة',
+                      textDirection: TextDirection.rtl,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: isDark 
+                          ? IOSTheme.darkTextSecondary 
+                          : IOSTheme.lightTextSecondary,
+                        fontFamily: 'Kufi',
+                      ),
+                    ),
+                  ],
+                );
+              }
+              return _buildLoadingCircle();
+            },
+          );
+        }
+        return _buildLoadingCircle();
+      },
+    );
+  }
+
+  Widget _buildLoadingBadge() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: CupertinoColors.systemGrey.withOpacity(0.2),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: const CupertinoActivityIndicator(radius: 8),
+    );
+  }
+
+  Widget _buildLoadingCircle() {
+    return const SizedBox(
+      height: 160,
+      child: Center(
+        child: CupertinoActivityIndicator(radius: 16),
+      ),
+    );
   }
 }

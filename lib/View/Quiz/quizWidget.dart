@@ -331,8 +331,8 @@ class _quizWidgetState extends State<quizWidget> {
                         ElevatedButton(
                           // color: Colors.green,
                           style: ElevatedButton.styleFrom(
-                              primary: Colors.green,
-                              onPrimary: Colors.white,
+                              backgroundColor: Colors.green,
+                              foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(2.0),
                               )),

@@ -53,8 +53,8 @@ class letsGoButton extends StatelessWidget {
         if (snapshot.hasData) {
           return ElevatedButton(
               style: ElevatedButton.styleFrom(
-                primary: const Color.fromARGB(255, 22, 133, 66),
-                onPrimary: const Color(0xFF63d471),
+                backgroundColor: const Color.fromARGB(255, 22, 133, 66),
+                foregroundColor: const Color(0xFF63d471),
               ),
               onPressed: () {
                 userGlobal.setExamName(courseName);

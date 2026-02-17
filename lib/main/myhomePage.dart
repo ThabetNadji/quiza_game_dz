@@ -1,74 +1,41 @@
-import 'package:flutter/material.dart';
-import 'package:hidden_drawer_menu/hidden_drawer_menu.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:quiz_game_dz/design_system/ios_theme.dart';
 import 'contactUs.dart';
 import 'myhomePage2.dart';
-import 'theme.dart';
 
-class HomePage extends StatefulWidget {
-  @override
-  State<HomePage> createState() => _HomePageState();
-}
-
-class _HomePageState extends State<HomePage> {
-  List<ScreenHiddenDrawer> _pages = [];
-
-  TextStyle myTextStyle = const TextStyle(
-    fontFamily: 'Kufi',
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    _pages = [
-      ScreenHiddenDrawer(
-          ItemHiddenMenu(
-              name: '',
-              baseStyle: myTextStyle,
-              selectedStyle: myTextStyle,
-              colorLineSelected: Colors.orange),
-          const HomePage2()),
-      ScreenHiddenDrawer(
-          ItemHiddenMenu(
-              name: 'Bem Quiz Dz',
-              baseStyle: myTextStyle,
-              selectedStyle: myTextStyle,
-              colorLineSelected: Colors.orange),
-          const HomePage2()),
-      ScreenHiddenDrawer(
-          ItemHiddenMenu(
-              name: 'تواصل معنا   ',
-              baseStyle: myTextStyle,
-              selectedStyle: myTextStyle,
-              colorLineSelected: Colors.orange),
-          contactUs())
-    ];
-  }
+class HomePage extends StatelessWidget {
+  const HomePage({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<ThemeProvider>(builder: (context, value, child) {
-      return MaterialApp(
-          theme: value.getTheme(),
-          home: HiddenDrawerMenu(
-            backgroundColorContent: Colors.white,
-            backgroundMenu: DecorationImage(
-              scale: MediaQuery.of(context).size.width / 135,
-              alignment: Alignment.topLeft,
-              //isAntiAlias: false,
-              //fit: BoxFit.contain,
-              image: AssetImage("assets/images/myNewLogo5.png"),
-            ),
-            verticalScalePercent: 75.0,
-            contentCornerRadius: 10.0,
-            enableShadowItensMenu: true,
-            withShadow: true,
-            isTitleCentered: true,
-            backgroundColorMenu: Color.fromARGB(0, 63, 60, 60),
-            initPositionSelected: 1,
-            slidePercent: MediaQuery.of(context).size.width / 5.5,
-            screens: _pages,
-          ));
-    });
+    return CupertinoTabScaffold(
+      tabBar: CupertinoTabBar(
+        backgroundColor: CupertinoTheme.brightnessOf(context) == Brightness.dark
+            ? IOSTheme.darkCardBackground.withOpacity(0.8)
+            : CupertinoColors.white.withOpacity(0.8),
+        activeColor: CupertinoColors.systemOrange,
+        inactiveColor: CupertinoColors.systemGrey,
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(CupertinoIcons.home),
+            label: 'Bem Quiz Game Dz',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(CupertinoIcons.mail),
+            label: 'تواصل معنا',
+          ),
+        ],
+      ),
+      tabBuilder: (context, index) {
+        switch (index) {
+          case 0:
+            return const HomePage2();
+          case 1:
+            return contactUs();
+          default:
+            return const HomePage2();
+        }
+      },
+    );
   }
 }

@@ -1,77 +1,86 @@
-// ignore_for_file: no_leading_underscores_for_local_identifiers
-
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart'; // For specific icon needs if any
 import 'package:quickalert/models/quickalert_type.dart';
 import 'package:quickalert/widgets/quickalert_dialog.dart';
 import 'package:quiz_game_dz/View/Quiz/quizTrimester.dart';
-
-import '../../main/CurvePainter.dart';
-//import '../ad_helper/interstitialAds.dart';
+import 'package:quiz_game_dz/design_system/premium_card.dart';
+import 'package:quiz_game_dz/design_system/ios_theme.dart';
 
 // ignore: camel_case_types
 class quizButton extends StatelessWidget {
-  late String courseName, trim;
-  late IconData icon;
-  //final interstitlaAds _interstitlaAds = interstitlaAds();
-  quizButton(course, _icon, _trim, {super.key}) {
-    courseName = course;
-    icon = _icon;
-    trim = _trim;
-  }
+  final String courseName;
+  final String trim;
+  final IconData icon;
+  final Color color;
+
+  const quizButton(this.courseName, this.icon, this.trim, {super.key, this.color = IOSTheme.primaryColor});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.all(8),
-      width: MediaQuery.of(context).size.width * 0.37, //130,
-      height: MediaQuery.of(context).size.height * 0.45, //45,
-      child: ElevatedButton.icon(
-        style: ElevatedButton.styleFrom(
-          //primary: Color.fromARGB(255, 22, 133, 66),
-          primary: const Color.fromARGB(220, 1, 83, 15),
-          onPrimary: const Color.fromARGB(255, 5, 88, 15),
-        ),
-        label: Text(
-          courseName,
-          style: TextStyle(
-              color: Colors.white,
-              fontFamily: 'Kufi',
-              fontSize: MediaQuery.of(context).size.height * 0.012,
-              fontWeight: FontWeight.bold),
-        ),
-        icon: Icon(
-          icon,
-          color: Colors.white,
-        ),
-        onPressed: () {
-          if (trim == "trims") {
-            // لم تقم بإختيار الفصل الدراسي
-            //showAlertDialog(context);
-            QuickAlert.show(
-                customAsset: 'assets/images/error_message.png',
-                context: context,
-                type: QuickAlertType.error,
-                //textColor: Colors.red,
-                titleColor: Colors.red,
-                text: 'لم تقم بإختيار الفصل الدراسي',
-                //textColor: Colors.red,
+    // Parent padding is 16*2 = 32. Wrap spacing is 12.
+    // Width = (Screen - 32 - 12) / 2
+    final double cardWidth = (MediaQuery.of(context).size.width - (IOSTheme.spacing4 * 2) - IOSTheme.spacing3) / 2;
 
-                confirmBtnText: 'OK',
-                backgroundColor: Colors.white60,
-                confirmBtnColor: Color.fromARGB(255, 242, 19, 3));
+    return SizedBox(
+      width: cardWidth,
+      child: PremiumCard(
+        padding: const EdgeInsets.all(IOSTheme.spacing4),
+        onPressed: () {
+          if (trim == "trims" || trim.isEmpty) {
+             showCupertinoDialog(
+              context: context,
+              builder: (context) => CupertinoAlertDialog(
+                title: const Text('تنبيه', style: TextStyle(fontFamily: 'Kufi')),
+                content: const Text('لم تقم بإختيار الفصل الدراسي', style: TextStyle(fontFamily: 'Kufi')),
+                actions: [
+                  CupertinoDialogAction(
+                    isDefaultAction: true,
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('حسناً', style: TextStyle(fontFamily: 'Kufi')),
+                  ),
+                ],
+              ),
+            );
           } else {
-            doGetTrim(context);
+            _navigateToQuiz(context);
           }
         },
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                icon,
+                size: 32,
+                color: color,
+              ),
+            ),
+            const SizedBox(height: IOSTheme.spacing4),
+            Text(
+              courseName,
+              textAlign: TextAlign.center,
+              style: IOSTheme.headline.copyWith(
+                fontFamily: 'Kufi',
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: CupertinoColors.white,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  // ignore: non_constant_identifier_names
-  void doGetTrim(context) {
+  void _navigateToQuiz(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => quizTrimester(courseName, trim)),
+      CupertinoPageRoute(builder: (context) => quizTrimester(courseName, trim)),
     );
   }
 }

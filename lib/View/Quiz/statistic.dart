@@ -1,63 +1,110 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:quiz_game_dz/View/Quiz/statisticTrim1.dart';
 import 'package:quiz_game_dz/View/Quiz/statisticTrim2.dart';
 import 'package:quiz_game_dz/View/Quiz/statisticTrim3.dart';
-//import 'package:quiz_game_dz/main.dart';
+import 'package:quiz_game_dz/design_system/ios_theme.dart';
 
-// ignore: camel_case_types
-class statistic extends StatefulWidget {
+class Statistic extends StatefulWidget {
+  const Statistic({Key? key}) : super(key: key);
+
   @override
-  _statisticState createState() => _statisticState();
+  // ignore: library_private_types_in_public_api
+  _StatisticState createState() => _StatisticState();
 }
 
-// ignore: camel_case_types
-class _statisticState extends State<statistic> {
+class _StatisticState extends State<Statistic> with SingleTickerProviderStateMixin {
+  late AnimationController _animationController;
+  late Animation<double> _fadeAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 800),
+      vsync: this,
+    );
+    _fadeAnimation = CurvedAnimation(
+      parent: _animationController,
+      curve: Curves.easeOut,
+    );
+    _animationController.forward();
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Stack(
-        children: [
-          Column(
+    final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
+    
+    return Container(
+      color: isDark ? IOSTheme.darkBackground : IOSTheme.lightBackground,
+      child: SafeArea(
+        child: FadeTransition(
+          opacity: _fadeAnimation,
+          child: ListView(
+            padding: const EdgeInsets.all(IOSTheme.spacing4),
+            physics: const BouncingScrollPhysics(),
             children: [
-              const SizedBox(
-                height: 5,
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                      width: 40,
-                      height: 40,
-                      decoration: const BoxDecoration(
-                          image: DecorationImage(
-                              //fit: BoxFit.fill,
-                              image:
-                                  AssetImage('assets/images/statistic.png')))),
-                  const Text('        '),
-                  const Text('إحصائيات',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 17.0,
-                        //color: Colors.orange,
-                        fontFamily: 'Kufi',
-                      ))
-                ],
-              ),
-              const SizedBox(
-                height: 20,
-              ),
-              statisticTrim1(),
-              const SizedBox(
-                height: 0,
-              ),
-              statisticTrim2(),
-              const SizedBox(
-                height: 0,
-              ),
-              statisticTrim3(),
+              const SizedBox(height: 8),
+              
+              // Header
+              _buildHeader(isDark),
+              
+              const SizedBox(height: 24),
+              
+              // Trim 1
+              StatisticTrim1(),
+              
+              const SizedBox(height: IOSTheme.spacing4),
+              
+              // Trim 2
+              StatisticTrim2(),
+              
+              const SizedBox(height: IOSTheme.spacing4),
+              
+              // Trim 3
+              StatisticTrim3(),
+              
+              const SizedBox(height: 24),
             ],
-          )
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(bool isDark) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: CupertinoColors.systemBlue.withOpacity(0.15),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Image.asset(
+              'assets/images/statistic.png',
+              width: 28,
+              height: 28,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            'إحصائيات',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 22,
+              color: isDark ? IOSTheme.darkTextPrimary : IOSTheme.lightTextPrimary,
+              fontFamily: 'Kufi',
+            ),
+          ),
         ],
       ),
     );
