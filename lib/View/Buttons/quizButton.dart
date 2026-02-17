@@ -7,13 +7,13 @@ import 'package:quiz_game_dz/design_system/premium_card.dart';
 import 'package:quiz_game_dz/design_system/ios_theme.dart';
 
 // ignore: camel_case_types
-class quizButton extends StatelessWidget {
+class QuizButton extends StatelessWidget {
   final String courseName;
   final String trim;
   final IconData icon;
   final Color color;
 
-  const quizButton(this.courseName, this.icon, this.trim, {super.key, this.color = IOSTheme.primaryColor});
+  const QuizButton(this.courseName, this.icon, this.trim, {super.key, this.color = IOSTheme.primaryColor});
 
   @override
   Widget build(BuildContext context) {
@@ -80,7 +80,12 @@ class quizButton extends StatelessWidget {
   void _navigateToQuiz(BuildContext context) {
     Navigator.push(
       context,
-      CupertinoPageRoute(builder: (context) => quizTrimester(courseName, trim)),
+      CupertinoPageRoute(
+        builder: (context) => QuizTrimester(
+          courseName: courseName,
+          trimester: trim,
+        ),
+      ),
     );
   }
 }

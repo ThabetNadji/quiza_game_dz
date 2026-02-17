@@ -9,20 +9,21 @@ import 'package:quiz_game_dz/design_system/ios_theme.dart';
 import 'userGlobal.dart' as userGlobal;
 
 // ignore: must_be_immutable, camel_case_types
-class quizTrimester extends StatefulWidget {
-  late String courseName, trimester;
-  quizTrimester(course, trim, {super.key}) {
-    courseName = course;
-    trimester = trim;
-  }
+class QuizTrimester extends StatefulWidget {
+  final String courseName;
+  final String trimester;
+
+  QuizTrimester({
+    required this.courseName,
+    required this.trimester,
+    super.key,
+  });
   
   @override
-  // ignore: library_private_types_in_public_api
-  _quizTrimesterState createState() => _quizTrimesterState();
+  _QuizTrimesterState createState() => _QuizTrimesterState();
 }
 
-// ignore: camel_case_types
-class _quizTrimesterState extends State<quizTrimester> {
+class _QuizTrimesterState extends State<QuizTrimester> {
   quizServices quizeServe = quizServices();
 
   void _showDialog(BuildContext ctx) {
@@ -59,12 +60,24 @@ class _quizTrimesterState extends State<quizTrimester> {
   Widget build(BuildContext context) {
     final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
     
-    Widget trimWidget = trimesterWidget(
-        'assets/images/no1.png', "1", widget.courseName, widget.trimester);
-    Widget trimWidget2 = trimesterWidget(
-        'assets/images/no2.png', "2", widget.courseName, widget.trimester);
-    Widget trimWidget3 = trimesterWidget(
-        'assets/images/no3.png', "3", widget.courseName, widget.trimester);
+    Widget trimWidget = TrimesterWidget(
+        imgpath: 'assets/images/no1.png', 
+        examNum: "1", 
+        courseName: widget.courseName, 
+        trim: widget.trimester
+    );
+    Widget trimWidget2 = TrimesterWidget(
+        imgpath: 'assets/images/no2.png', 
+        examNum: "2", 
+        courseName: widget.courseName, 
+        trim: widget.trimester
+    );
+    Widget trimWidget3 = TrimesterWidget(
+        imgpath: 'assets/images/no3.png', 
+        examNum: "3", 
+        courseName: widget.courseName, 
+        trim: widget.trimester
+    );
     var futureExams = quizeServe.getExames(widget.courseName, widget.trimester);
 
     return CupertinoPageScaffold(

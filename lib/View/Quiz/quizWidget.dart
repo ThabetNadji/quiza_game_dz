@@ -1,456 +1,371 @@
-import 'dart:math';
-
-import 'package:audioplayers/audioplayers.dart';
-import 'package:back_button_interceptor/back_button_interceptor.dart';
+import 'dart:async';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_custom_clippers/flutter_custom_clippers.dart';
 import 'package:quiz_game_dz/Model/question.dart';
 import 'package:quiz_game_dz/Model/userDetails.dart';
 import 'package:quiz_game_dz/Model/userInwser.dart';
+import 'package:quiz_game_dz/View/Quiz/MillionaireHexagonPainter.dart';
 import 'package:quiz_game_dz/View/Quiz/resultWidget.dart';
 import 'package:quiz_game_dz/View/Quiz/showResultWidget.dart';
-import 'package:page_view_indicators/circle_page_indicator.dart';
-
-import '../../main/CurvePainter.dart';
-import 'BorderPainter.dart';
-import 'NetworkCheck.dart';
-import 'HexagonPainter.dart';
+import 'package:quiz_game_dz/design_system/ios_theme.dart';
 import 'userGlobal.dart' as userGlobal;
 
-// ignore: camel_case_types
-class quizWidget extends StatefulWidget {
-  // ignore: unused_field
-  late question _qeuestion = question();
-  late List<question> listQuiz = [];
-  late userDetails userDet;
-  late int userRepNum;
-  late int questionNumberInList;
-  late bool firtQuestion;
+class QuizWidget extends StatefulWidget {
+  final List<question> listQuiz;
+  final userDetails userDet;
+  final bool firstQuestion;
 
-  // ignore: no_leading_underscores_for_local_identifiers
-  quizWidget(List<question> q, userDetails _user, bool _firtQuestion,
-      {super.key}) {
-    listQuiz = q;
-    userDet = _user;
-    firtQuestion = _firtQuestion;
-    //this.questionNumberInList = x;
-  }
+  const QuizWidget({
+    Key? key,
+    required this.listQuiz,
+    required this.userDet,
+    required this.firstQuestion,
+  }) : super(key: key);
+
   @override
-  // ignore: library_private_types_in_public_api
-  _quizWidgetState createState() => _quizWidgetState();
+  _QuizWidgetState createState() => _QuizWidgetState();
 }
 
-// ignore: camel_case_types
-class _quizWidgetState extends State<quizWidget> {
-  String uInwser = ' ';
-  int score = 0;
-  bool isRep = false;
-  List<String> _currenctList = <String>[];
-  NetworkCheck networkCheck = NetworkCheck();
-
-  bool isPlay = true;
+class _QuizWidgetState extends State<QuizWidget> with SingleTickerProviderStateMixin {
+  int selectedIndex = -1;
+  int? revealedCorrectIndex;
+  bool isAnswering = false;
+  bool showCorrect = false;
+  late List<String> currentAnswers;
+  
   @override
   void initState() {
-    _currenctList.add(widget.listQuiz[0].rep1);
-    _currenctList.add(widget.listQuiz[0].rep2);
-    _currenctList.add(widget.listQuiz[0].rep3);
-    _currenctList.add(widget.listQuiz[0].rep4);
-    if (widget.firtQuestion) {
+    super.initState();
+    _prepareAnswers();
+    if (widget.firstQuestion) {
       userGlobal.initAudio();
       userGlobal.playAudio();
+      widget.userDet.setScore(0);
+      userGlobal.setUserInwserList(<userInwser>[]);
     }
-    BackButtonInterceptor.add(myInterceptor);
-    super.initState();
   }
 
-  bool myInterceptor(bool stopDefaultButtonEvent, RouteInfo info) {
-    info.currentRoute(context);
-    if (isPlay) {
-      userGlobal.pauseAudio();
-      //player.pause();
-      print('paluer is paused ...');
-    }
-    Navigator.pop(context);
-    return true;
+  void _prepareAnswers() {
+    currentAnswers = [
+      widget.listQuiz[0].rep1,
+      widget.listQuiz[0].rep2,
+      widget.listQuiz[0].rep3,
+      widget.listQuiz[0].rep4,
+    ];
   }
 
-  bool xVal = false;
-  int selectedIndex = 99;
+  void _handleAnswer(int index) async {
+    if (isAnswering) return;
+
+    setState(() {
+      selectedIndex = index;
+      isAnswering = true;
+    });
+
+    // Provide haptic feedback for selection
+    HapticFeedback.mediumImpact();
+
+    // The iconic Millionaire delay for suspense
+    await Future.delayed(const Duration(milliseconds: 1500));
+
+    setState(() {
+      showCorrect = true;
+      revealedCorrectIndex = widget.listQuiz[0].correctRepNum - 1;
+    });
+
+    if (index == revealedCorrectIndex) {
+      HapticFeedback.lightImpact();
+      widget.userDet.setScore(widget.userDet.getScore() + 2);
+    } else {
+      HapticFeedback.vibrate();
+    }
+
+    // Save answer
+    final uIn = userInwser(
+      widget.listQuiz[0].questionText,
+      currentAnswers[index],
+      currentAnswers[revealedCorrectIndex!],
+    );
+    userGlobal.addNewAnwser(uIn);
+
+    await Future.delayed(const Duration(milliseconds: 2000));
+
+    if (!mounted) return;
+
+    // Move to next question or show result
+    widget.listQuiz.removeAt(0);
+    if (widget.listQuiz.isNotEmpty) {
+      Navigator.pushReplacement(
+        context,
+        CupertinoPageRoute(
+          builder: (context) => QuizWidget(
+            listQuiz: widget.listQuiz,
+            userDet: widget.userDet,
+            firstQuestion: false,
+          ),
+        ),
+      );
+    } else {
+      _showResults();
+    }
+  }
+
+  void _showResults() {
+    userGlobal.pauseAudio();
+    List<resultWidget> showResultList = userGlobal.getUserInwserList().map((ans) {
+      return resultWidget(ans.questionText, ans.userInwserQuestion, ans.correInwser);
+    }).toList();
+
+    Navigator.pushReplacement(
+      context,
+      CupertinoPageRoute(
+        builder: (context) => ShowResultWidget(resultWidgets: showResultList, scoreExam: widget.userDet.getScore()),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    int questionNumber = 11 - widget.listQuiz.length;
-    String _questionNumber = questionNumber.toString();
-
-    // 1* clean userAnwserList and set uesrScore to 0
-    if (questionNumber == 1) {
-      List<userInwser> userInwserList = <userInwser>[];
-      userGlobal.setUserInwserList(userInwserList); // and clean
-      widget.userDet.setScore(0);
-      print('list anwser is cleand ...');
-    }
-
-    final _currentPageNotifier =
-        ValueNotifier<int>(int.parse(_questionNumber) - 1);
+    final currentQuestion = widget.listQuiz[0];
+    final questionNumber = 11 - widget.listQuiz.length;
 
     return Scaffold(
-      /*appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0.0,
-      ),*/
       body: Container(
-          height: MediaQuery.of(context).size.height,
-          decoration: const BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage("assets/images/hww3.jpg"),
-              //fit: BoxFit.none,
-              fit: BoxFit.fitWidth,
+        decoration: const BoxDecoration(
+          color: Color(0xFF010842),
+          gradient: RadialGradient(
+            center: Alignment.center,
+            radius: 1.5,
+            colors: [
+              Color(0xFF032154),
+              Color(0xFF010842),
+              Color(0xFF000428),
+            ],
+          ),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              _buildHeader(questionNumber),
+              const Spacer(),
+              _buildQuestionBox(currentQuestion.questionText),
+              const Spacer(),
+              _buildLifelines(),
+              const SizedBox(height: 25),
+              _buildAnswersGrid(),
+              const SizedBox(height: 30),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(int questionNumber) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          IconButton(
+            icon: const Icon(CupertinoIcons.multiply, color: Colors.white, size: 28),
+            onPressed: () {
+              userGlobal.pauseAudio();
+              Navigator.pop(context);
+            },
+          ),
+          _buildMoneyLadder(questionNumber),
+          IconButton(
+            icon: Icon(
+              userGlobal.isMuted ? CupertinoIcons.speaker_slash_fill : CupertinoIcons.speaker_2_fill,
+              color: Colors.white,
+              size: 24,
+            ),
+            onPressed: () {
+              setState(() {
+                userGlobal.toggleAudio();
+              });
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMoneyLadder(int current) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.black26,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.orange.withOpacity(0.5)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(CupertinoIcons.layers_fill, color: Colors.orange, size: 16),
+          const SizedBox(width: 8),
+          Text(
+            '$current / 10',
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+              fontFamily: 'SF Pro Display',
+              fontSize: 18,
             ),
           ),
-          child: SingleChildScrollView(
-            physics: const ScrollPhysics(),
-            child: Stack(
-              children: [
-                // Column(children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const SizedBox(
-                      height: 120,
-                    ),
-                    Expanded(
-                        child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: InkWell(
-                        onTap: () {
-                          try {
-                            if (isPlay) {
-                              userGlobal.pauseAudio();
-                              //player.pause();
-                              print('paluer is paused ...');
-                            }
-                            //_interstitlaAds.interstitialAd?.show();
-                          } catch (ex) {}
-                          Navigator.pop(context);
-                        },
-                        child: Icon(
-                          size: MediaQuery.of(context).size.height * 0.03,
-                          Icons.arrow_back_ios,
-                          color: Colors.white,
-                        ),
-                      ),
-                    )),
-                    Expanded(
-                        child: Align(
-                      alignment: Alignment.center,
-                      child: Text('$_questionNumber/10  سؤال  ',
-                          style: TextStyle(
-                              fontSize:
-                                  MediaQuery.of(context).size.height * 0.015,
-                              //  color: Colors.orange,
-                              fontFamily: 'Kufi',
-                              fontWeight: FontWeight.bold)),
-                    )),
-                    Expanded(
-                        child: Align(
-                      alignment: Alignment.centerRight,
-                      child: ElevatedButton.icon(
-                        icon: const Icon(
-                          Icons.volume_up,
-                          color: Colors.white,
-                          size: 30.0,
-                        ),
-                        label: const Text(' On/Off'),
-                        onPressed: () {
-                          if (isPlay) {
-                            userGlobal.pauseAudio();
-                            //player.pause();
-                            isPlay = false;
-                          } else {
-                            userGlobal.resumeAudio();
-                            //player.resume();
-                            isPlay = true;
-                          }
-                          //player.load(
-                          //  "music/who-will-win-the-million-sound.mp3");
-                        },
-                        style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.orange),
-                      ),
-                    ))
-                  ],
-                ),
-                Column(
-                  children: [
-                    const SizedBox(
-                      height: 120,
-                    ),
-                    // page Indicator container
-                    Column(
-                      children: [
-                        CirclePageIndicator(
-                          size: 15,
-                          dotColor: Color.fromARGB(255, 68, 67, 67),
-                          selectedDotColor: Colors.orange,
-                          itemCount: 10,
-                          currentPageNotifier: _currentPageNotifier,
-                        ),
-                        const SizedBox(
-                          height: 15,
-                        ),
-                        /*CustomPaint(
-                          size: const Size(200, 3),
-                          painter: CurvePainter(),
-                        ),*/
-                        const SizedBox(
-                          height: 10,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(
-                      height: 10,
-                    ),
-                    // question container
-                    Container(
-                      height: MediaQuery.of(context).size.height * 0.17, //150
-                      decoration: const BoxDecoration(
-                        //color: Color.fromARGB(121, 70, 90, 110),
-                        //color: Color.fromARGB(0, 70, 90, 110),
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Color.fromARGB(255, 3, 33, 84),
-                            Color.fromARGB(255, 1, 8, 66),
-                            Color.fromARGB(255, 3, 33, 84),
-                          ], // Define your gradient colors here
-                        ),
-                        border: Border(
-                          top: BorderSide(
-                              width: 2.0, color: Colors.white), // Top border
-                          bottom: BorderSide(
-                              width: 2.0, color: Colors.white), // Bottom border
-                        ),
-                      ),
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.vertical,
-                        child: Container(
-                          padding: const EdgeInsets.all(4.0),
-                          decoration: const BoxDecoration(),
-                          child: Center(
-                            child: Text(widget.listQuiz[0].questionText,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                    fontSize:
-                                        MediaQuery.of(context).size.height *
-                                            0.025,
-                                    color: Colors.white,
-                                    fontFamily: 'Kufi',
-                                    fontWeight: FontWeight.bold)),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(
-                      height: 25,
-                    ),
-                    ListView.builder(
-                      physics: const NeverScrollableScrollPhysics(),
-                      shrinkWrap: true,
-                      itemCount: _currenctList.length,
-                      itemBuilder: (context, index) {
-                        return Card(
-                            elevation: 10,
-                            color: selectedIndex == index && xVal == true
-                                ? const Color.fromARGB(0, 70, 90, 110)
-                                : const Color.fromARGB(0, 70, 90, 110),
-                            // margin: EdgeInsets.symmetric(vertical: 6),
-                            child: Container(
-                              //width: 70,
-                              height: MediaQuery.of(context).size.height * 0.1,
-                              child: CustomPaint(
-                                painter: HexagonPainter(),
-                                foregroundPainter: BorderPainter(),
-                                child: CheckboxListTile(
-                                  contentPadding: const EdgeInsets.all(4),
-                                  checkboxShape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10)),
-                                  //tileColor: Color.fromARGB(202, 51, 42, 217),
-                                  checkColor: Colors.orange,
-                                  tileColor:
-                                      const Color.fromARGB(0, 249, 249, 249),
-                                  activeColor: Colors.orange,
-                                  title: Text(_currenctList[index],
-                                      textDirection: TextDirection.rtl,
-                                      style: TextStyle(
-                                          fontSize: MediaQuery.of(context)
-                                                  .size
-                                                  .height *
-                                              0.02,
-                                          fontFamily: 'Kufi',
-                                          fontWeight: FontWeight.bold)), //txt
-                                  value: selectedIndex == index &&
-                                      xVal == true, // isChecked?
-                                  selected:
-                                      selectedIndex == index && xVal == true,
-                                  onChanged: (val) {
-                                    setState(() {
-                                      selectedIndex = index;
-                                      xVal = val!;
-                                      //
-                                      isRep = val;
-                                      if (val == true) {
-                                        widget.userRepNum = index; //r
-                                        // usr rep or not
-                                        uInwser = _currenctList[index];
-                                      } else {
-                                        widget.userRepNum = -1; //wrng
-                                        // usr rep or not
-                                        uInwser = '';
-                                      }
-                                    });
-                                  },
-                                ),
-                              ),
-                            ));
-                      },
-                    ),
-                    const SizedBox(
-                      height: 25,
-                    ),
-                    CustomPaint(
-                      size: const Size(200, 3),
-                      painter: CurvePainter(),
-                    ),
-                    const SizedBox(
-                      height: 15,
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        ElevatedButton(
-                          // color: Colors.green,
-                          style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.green,
-                              foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(2.0),
-                              )),
-                          child: Column(
-                            children: const [
-                              Text('السؤال التالي',
-                                  style: TextStyle(
-                                      fontSize: 15.0,
-                                      //color: Colors.white70,
-                                      fontFamily: 'Kufi',
-                                      fontWeight: FontWeight.bold))
-                            ],
-                          ),
-                          onPressed: () {
-                            //// 1 / first of all we have to save user anwser in a list of userIwnser Model
-                            userInwser uIn;
-                            quizWidget _quizWidget = quizWidget(
-                                widget.listQuiz, widget.userDet, false);
-                            // fetch the correct inwsert text
-                            if (widget.listQuiz[0].correctRepNum == 1) {
-                              uIn = userInwser(widget.listQuiz[0].questionText,
-                                  uInwser, widget.listQuiz[0].rep1);
-                            } else {
-                              if (widget.listQuiz[0].correctRepNum == 2) {
-                                uIn = userInwser(
-                                    widget.listQuiz[0].questionText,
-                                    uInwser,
-                                    widget.listQuiz[0].rep2);
-                              } else {
-                                if (widget.listQuiz[0].correctRepNum == 3) {
-                                  uIn = userInwser(
-                                      widget.listQuiz[0].questionText,
-                                      uInwser,
-                                      widget.listQuiz[0].rep3);
-                                } else {
-                                  uIn = userInwser(
-                                      widget.listQuiz[0].questionText,
-                                      uInwser,
-                                      widget.listQuiz[0].rep4);
-                                }
-                              }
-                            }
-                            userGlobal.addNewAnwser(uIn);
-                            // 2- secend step is to check user inwser it true or false to count the score
-                            // check if the use choise an anwser or let it null
-                            if (isRep == true) {
-                              // check if the user choice the correct anwser num
-                              if (widget.listQuiz[0].correctRepNum ==
-                                  widget.userRepNum + 1) {
-                                widget.userDet
-                                    .setScore(widget.userDet.getScore() + 2);
-                              } else {
-                                if (widget.listQuiz[0].correctRepNum !=
-                                    widget.userRepNum + 1) {
-                                  widget.userDet
-                                      .setScore(widget.userDet.getScore() - 0);
-                                }
-                              }
-                            } else {
-                              // in case user dont choise any rep
-                            }
-                            widget.listQuiz.removeAt(0);
-                            // check if its still a questions
-                            if (widget.listQuiz.length > 0) {
-                              Navigator.pushReplacement(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (BuildContext context) =>
-                                          (_quizWidget)));
-                            } else {
-                              // 3- finally create list of widget contient textQustion, userRep and correctInwser to show the result
-                              if (isPlay) {
-                                //player.pause();
-                                userGlobal.pauseAudio();
-                                isPlay = false;
-                                //print('palyer is paused');
-                              }
-                              resultWidget showResult;
-                              List<resultWidget> _showResultList =
-                                  <resultWidget>[];
+        ],
+      ),
+    );
+  }
 
-                              for (int i = 0;
-                                  i < userGlobal.getUserInwserList().length;
-                                  i++) {
-                                showResult = resultWidget(
-                                    userGlobal
-                                        .getUserInwserList()[i]
-                                        .questionText,
-                                    userGlobal
-                                        .getUserInwserList()[i]
-                                        .userInwserQuestion,
-                                    userGlobal
-                                        .getUserInwserList()[i]
-                                        .correInwser);
-                                _showResultList.add(showResult);
-                              }
-                              // clean globalUserIwserList
-                              showResultWidget srw = showResultWidget(
-                                  _showResultList, widget.userDet.getScore());
+  Widget _buildLifelines() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        _buildLifelineCircle('50:50', CupertinoIcons.divide_circle),
+        const SizedBox(width: 20),
+        _buildLifelineCircle('👥', CupertinoIcons.person_3_fill),
+        const SizedBox(width: 20),
+        _buildLifelineCircle('📞', CupertinoIcons.phone_fill),
+      ],
+    );
+  }
 
-                              Navigator.pushReplacement(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (BuildContext context) =>
-                                          (srw)));
-                              List<userInwser> userInwserList = <userInwser>[];
-                              userGlobal.setUserInwserList(userInwserList);
-                            }
-                          },
-                        ),
-                        //Text('    '),
-                      ],
-                    ),
-                  ],
-                )
-              ],
+  Widget _buildLifelineCircle(String label, IconData icon) {
+    return Column(
+      children: [
+        Container(
+          width: 50,
+          height: 50,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white24, width: 2),
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFF032154), Color(0xFF010842)],
             ),
-          )),
+          ),
+          child: Center(child: Icon(icon, color: Colors.white70, size: 24)),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildQuestionBox(String text) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      child: CustomPaint(
+        painter: MillionaireHexagonPainter(
+          color: const Color(0xFF010842),
+          borderColor: CupertinoColors.systemOrange.withOpacity(0.8),
+          borderWidth: 3.0,
+          showGlow: true,
+        ),
+        child: Container(
+          width: double.infinity,
+          height: 140,
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
+          child: SingleChildScrollView(
+            child: Text(
+              text,
+              textAlign: TextAlign.center,
+              textDirection: TextDirection.rtl,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                fontFamily: 'Kufi',
+                height: 1.4,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAnswersGrid() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(child: _buildAnswerButton(0)),
+              const SizedBox(width: 4),
+              Expanded(child: _buildAnswerButton(1)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(child: _buildAnswerButton(2)),
+              const SizedBox(width: 4),
+              Expanded(child: _buildAnswerButton(3)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAnswerButton(int index) {
+    Color bgColor = const Color(0xFF010842);
+    Color borderColor = Colors.white54;
+    bool showGlow = false;
+
+    if (selectedIndex == index) {
+      bgColor = Colors.orange.shade900.withOpacity(0.3);
+      borderColor = Colors.orange;
+      showGlow = true;
+    }
+
+    if (showCorrect) {
+      if (index == revealedCorrectIndex) {
+        bgColor = Colors.green.shade900.withOpacity(0.4);
+        borderColor = Colors.greenAccent;
+        showGlow = true;
+      } else if (index == selectedIndex) {
+        bgColor = Colors.red.shade900.withOpacity(0.4);
+        borderColor = Colors.redAccent;
+        showGlow = true;
+      }
+    }
+
+    return GestureDetector(
+      onTap: () => _handleAnswer(index),
+      child: CustomPaint(
+        painter: MillionaireHexagonPainter(
+          color: bgColor,
+          borderColor: borderColor,
+          borderWidth: 2.0,
+          showGlow: showGlow,
+        ),
+        child: Container(
+          height: 100, // Increased height for better text capacity
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            child: Text(
+              currentAnswers[index],
+              textAlign: TextAlign.center,
+              textDirection: TextDirection.rtl,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                fontFamily: 'Kufi',
+                height: 1.3,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

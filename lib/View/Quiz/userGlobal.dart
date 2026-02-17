@@ -15,13 +15,16 @@ late bool? isLoginWithGoogle = false;
 late bool isLoginWithFacebook = false;
 late AccessToken _accessToken;
 final player = AudioPlayer();
+bool isMuted = false;
 
 void initAudio() {
   player.setReleaseMode(ReleaseMode.loop);
 }
 
 void playAudio() {
-  player.play(AssetSource("music/WhoWillWinTheMillionSound.mp3"));
+  if (!isMuted) {
+    player.play(AssetSource("music/WhoWillWinTheMillionSound.mp3"));
+  }
 }
 
 void pauseAudio() {
@@ -29,7 +32,18 @@ void pauseAudio() {
 }
 
 void resumeAudio() {
-  player.resume();
+  if (!isMuted) {
+    player.resume();
+  }
+}
+
+void toggleAudio() {
+  isMuted = !isMuted;
+  if (isMuted) {
+    player.pause();
+  } else {
+    player.resume();
+  }
 }
 
 getFacebookAccessToken() {

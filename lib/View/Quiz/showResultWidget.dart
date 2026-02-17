@@ -1,316 +1,321 @@
 import 'package:back_button_interceptor/back_button_interceptor.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:quiz_game_dz/Services/courseNameConvertisor.dart';
 import 'package:quiz_game_dz/Services/quizServices.dart';
 import 'package:quiz_game_dz/View/Quiz/resultWidget.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
+import 'package:quiz_game_dz/design_system/ios_theme.dart';
+import 'package:quiz_game_dz/design_system/premium_card.dart';
 import '../ad_helper/coinsController.dart';
-import '../ad_helper/interstitialAds.dart';
 import 'getNote.dart';
 import 'userGlobal.dart' as userGlobal;
 
-// ignore: camel_case_types
-class showResultWidget extends StatefulWidget {
-  late List<resultWidget> _resultWidget;
-  late int scoreExam;
+class ShowResultWidget extends StatefulWidget {
+  final List<resultWidget> resultWidgets;
+  final int scoreExam;
 
-  // ignore: no_leading_underscores_for_local_identifiers
-  showResultWidget(listResult, int _score) {
-    _resultWidget = listResult;
-    scoreExam = _score;
-  }
+  const ShowResultWidget({
+    Key? key,
+    required this.resultWidgets,
+    required this.scoreExam,
+  }) : super(key: key);
 
   @override
-  State<showResultWidget> createState() => _showResultWidgetState();
+  State<ShowResultWidget> createState() => _ShowResultWidgetState();
 }
 
-// ignore: camel_case_types
-class _showResultWidgetState extends State<showResultWidget> {
-  //final interstitlaAds _interstitlaAds = interstitlaAds();
+class _ShowResultWidgetState extends State<ShowResultWidget> {
   final coinsController _coinsController = Get.put(coinsController());
+  final quizServices _quizService = quizServices();
+  final courseNameConvertisor _converter = courseNameConvertisor();
 
-  // set ads
   @override
   void initState() {
-    //_quizService.setUserCoins(userGlobal.getUserInfo().userID, -3);
-    //_coinsController.incrementCoins(-3); //<---
-    BackButtonInterceptor.add(myInterceptor);
     super.initState();
+    _processResults();
+    BackButtonInterceptor.add(myInterceptor);
+  }
+
+  void _processResults() async {
+    // 1. Update Score and Save Exam
+    int scoreGlobal = widget.scoreExam + userGlobal.getUserInfo().getScore();
+    userGlobal.getUserInfo().setScore(scoreGlobal);
+    
+    // Update score in backend
+    _quizService.updateScore(userGlobal.getUserInfo().getUserID(), scoreGlobal);
+
+    // Save exam record
+    String? seasonValue = await _quizService.getSeason();
+    if (seasonValue != null) {
+      String s = seasonValue.toString();
+      String formattedSeason = "${s.substring(0, 4)}-${s.substring(4, 8)}";
+      String courseName = _converter.convCourseName(userGlobal.getExamName());
+      String trim = _converter.convTrim(userGlobal.getTrimester());
+      String examNum = userGlobal.getExamNum();
+      String examSchema = '$formattedSeason.$courseName.$trim.$examNum';
+      
+      _quizService.saveExam(userGlobal.getUserInfo().getUserID(), examSchema, widget.scoreExam);
+    }
+
+    // 2. Adjust Coins
+    _quizService.setUserCoins(userGlobal.getUserInfo().getUserID(), -6);
   }
 
   bool myInterceptor(bool stopDefaultButtonEvent, RouteInfo info) {
-    info.currentRoute(context);
-    _coinsController.incrementCoins(-6); //<---update coins UI
-    print("BACK BUTTON1"); // Do some stuff.
+    _coinsController.incrementCoins(-6);
     Navigator.pop(context);
-    try {
-      //_interstitlaAds.interstitialAd?.show();
-    } catch (ex) {
-      print('ops...');
-      print('something went wrong, ads faild to load ...?');
-    }
     return true;
   }
 
-  // and set ads
+  @override
+  void dispose() {
+    BackButtonInterceptor.remove(myInterceptor);
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    // exam end -> do the necessary => show the result and score, setScoreGlobale and setExam to the db + setCoins(-3)
-    quizServices quizService = quizServices();
-    courseNameConvertisor converter = courseNameConvertisor();
+    final getNote noteFinder = getNote();
+    final String noteText = noteFinder.getNoteResult(widget.scoreExam);
+    final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
 
-    //1- set ExamScore and scoreGlobale and save exam schema to database
-    // getScoreGlobal
-    int scoreGlobal = widget.scoreExam + userGlobal.getUserInfo().getScore();
-    // save scoreGlobal in userGlobal for the 3re case if user dont logout
-    userGlobal.getUserInfo().setScore(scoreGlobal);
-    //upDate score in fb (userID and scoreGlobal)
-    quizService.updateScore(userGlobal.getUserInfo().getUserID(), scoreGlobal);
-    // getExamSchema and save it to the userExams db
-    String userID = userGlobal.getUserInfo().getUserID(); // getUserID
-    Future season = quizService.getSeason(); // getSeason
-    season.then((result) {
-      //getSeason
-      String s = result.toString();
-      String _season = "${s.substring(0, 4)}-${s.substring(4, 8)}";
-      //get CourseName,trimester and examNum
-      String courseName = converter.convCourseName(userGlobal.getExamName());
-      String trim = converter.convTrim(userGlobal.getTrimester());
-      String examNum = userGlobal.getExamNum();
-      //setExamSchema
-      String _examSchema = '$_season.$courseName.$trim.$examNum';
-      //Save Exam
-      quizService.saveExam(userID, _examSchema, widget.scoreExam);
-    });
-    //2- setCoins(-6)
-    quizService.setUserCoins(userID, -6);
-
-    getNote _getNote = getNote();
-    // ignore: non_constant_identifier_names
-    String getNote_ = _getNote.getNoteResult(widget.scoreExam);
-    int count = 1;
     return Scaffold(
-      appBar: AppBar(
-          centerTitle: true,
-          title: Text('النتيـجـة',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: MediaQuery.of(context).size.height * 0.02,
-                //color: Colors.orange,
-                fontFamily: 'Kufi',
-              )),
-          leading: InkWell(
-            onTap: () {
-              try {
-                _coinsController.incrementCoins(-6); //<--- update coins UI
-                //_interstitlaAds.interstitialAd?.show();
-              } catch (ex) {
-                //print('ops..., something weng wrong, ads faild to load ...?');
-              }
-              Navigator.pop(context);
-            },
-            child: const Icon(
-              Icons.arrow_back_ios,
-              color: Colors.white,
-            ),
-          )),
-      body: SingleChildScrollView(
-          child: Stack(
-        children: [
-          Column(
-            children: <Widget>[
-              const SizedBox(
-                height: 15,
+      body: Container(
+        decoration: const BoxDecoration(
+          color: Color(0xFF010842),
+          gradient: RadialGradient(
+            center: Alignment.center,
+            radius: 1.5,
+            colors: [
+              Color(0xFF032154),
+              Color(0xFF010842),
+              Color(0xFF000428),
+            ],
+          ),
+        ),
+        child: CustomScrollView(
+          physics: const BouncingScrollPhysics(),
+          slivers: [
+            _buildAppBar(context),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  children: [
+                    _buildScoreGauge(context),
+                    const SizedBox(height: 16),
+                    _buildNoteBadge(noteText),
+                    const SizedBox(height: 32),
+                    _buildResultHeader(),
+                  ],
+                ),
               ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+            ),
+            _buildResultList(),
+            const SliverToBoxAdapter(child: SizedBox(height: 40)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAppBar(BuildContext context) {
+    return SliverAppBar(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      centerTitle: true,
+      pinned: true,
+      title: const Text(
+        'النتيـجـة النهائيـة',
+        style: TextStyle(
+          fontFamily: 'Kufi',
+          fontWeight: FontWeight.bold,
+          color: Colors.white,
+        ),
+      ),
+      leading: IconButton(
+        icon: const Icon(CupertinoIcons.chevron_back, color: Colors.white),
+        onPressed: () {
+          _coinsController.incrementCoins(-6);
+          Navigator.pop(context);
+        },
+      ),
+    );
+  }
+
+  Widget _buildScoreGauge(BuildContext context) {
+    Color progressColor = Colors.orange;
+    if (widget.scoreExam >= 15) progressColor = const Color(0xFFFFD700); // Gold
+    else if (widget.scoreExam >= 10) progressColor = CupertinoColors.systemGreen;
+
+    return CircularPercentIndicator(
+      radius: 90.0,
+      lineWidth: 12.0,
+      animation: true,
+      animationDuration: 2000,
+      percent: (widget.scoreExam.clamp(0, 20)) / 20.0,
+      center: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            '${widget.scoreExam}',
+            style: const TextStyle(
+              fontSize: 48,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+              fontFamily: 'SF Pro Display',
+            ),
+          ),
+          const Text(
+            '/ 20',
+            style: TextStyle(
+              fontSize: 18,
+              color: Colors.white70,
+              fontFamily: 'SF Pro Display',
+            ),
+          ),
+        ],
+      ),
+      circularStrokeCap: CircularStrokeCap.round,
+      backgroundColor: Colors.white12,
+      progressColor: progressColor,
+    );
+  }
+
+  Widget _buildNoteBadge(String note) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white24),
+      ),
+      child: Text(
+        note,
+        style: const TextStyle(
+          color: Colors.white,
+          fontFamily: 'Kufi',
+          fontWeight: FontWeight.bold,
+          fontSize: 16,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildResultHeader() {
+    return const Padding(
+      padding: EdgeInsets.symmetric(horizontal: 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          Text(
+            'تفاصيل الإجابات',
+            style: TextStyle(
+              color: Colors.white,
+              fontFamily: 'Kufi',
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildResultList() {
+    return SliverList(
+      delegate: SliverChildBuilderDelegate(
+        (context, index) {
+          final result = widget.resultWidgets[index];
+          final isCorrect = result.repU == result.correctRe;
+          
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: PremiumCard(
+              backgroundColor: Colors.white.withOpacity(0.05),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Center(
-                    child: Center(
-                      child: Text('  الملاحظة : $getNote_',
-                          textDirection: TextDirection.rtl,
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: MediaQuery.of(context).size.height * 0.02,
-                            //color: Colors.orange,
-                            fontFamily: 'Kufi',
-                          )),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: isCorrect ? Colors.green.withOpacity(0.2) : Colors.red.withOpacity(0.2),
+                        ),
+                        child: Icon(
+                          isCorrect ? CupertinoIcons.checkmark_alt : CupertinoIcons.xmark,
+                          color: isCorrect ? Colors.greenAccent : Colors.redAccent,
+                          size: 20,
+                        ),
+                      ),
+                      Text(
+                        'السؤال ${index + 1}',
+                        style: const TextStyle(
+                          color: Colors.white54,
+                          fontSize: 12,
+                          fontFamily: 'SF Pro Display',
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    result.textQ,
+                    textAlign: TextAlign.right,
+                    textDirection: TextDirection.rtl,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontFamily: 'Kufi',
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                  //Spacer(),
-                  widget.scoreExam >= 0
-                      ? CircularPercentIndicator(
-                          radius: MediaQuery.of(context).size.height * 0.07,
-                          lineWidth: 4.0,
-                          percent: (widget.scoreExam) / 20,
-                          center: Text('${widget.scoreExam}/20',
-                              style: TextStyle(
-                                  fontFamily: 'Kufi',
-                                  fontSize:
-                                      MediaQuery.of(context).size.height * 0.04,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white)),
-                          progressColor: widget.scoreExam >= 10
-                              ? Colors.green[800]
-                              : Colors.orange,
-                        )
-                      : Center(
-                          child: Text('  النتيجة : ' + '0/20',
-                              textDirection: TextDirection.rtl,
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize:
-                                    MediaQuery.of(context).size.height * 0.02,
-                                //color: Colors.orange,
-                                fontFamily: 'Kufi',
-                              )),
-                        ),
+                  const SizedBox(height: 12),
+                  _buildDetailRow('إجابتك:', result.repU == ' ' ? 'لم تجب' : result.repU, isCorrect ? Colors.greenAccent : Colors.redAccent),
+                  const SizedBox(height: 4),
+                  _buildDetailRow('الصحيحة:', result.correctRe, Colors.greenAccent),
                 ],
               ),
-              const SizedBox(
-                height: 15,
-              ),
-              Table(
-                  // Allows to add a border decoration around your table
-                  columnWidths: const {
-                    0: FlexColumnWidth(3),
-                    1: FlexColumnWidth(3),
-                    2: FlexColumnWidth(6),
-                    3: FlexColumnWidth(1),
-                  },
-                  children: [
-                    TableRow(
-                        decoration: const BoxDecoration(color: Colors.green),
-                        children: [
-                          Center(
-                            child: Text('إجابتك',
-                                style: new TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 13.0,
-                                  //color: Colors.orange,
-                                  fontFamily: 'Kufi',
-                                )),
-                          ),
-                          Center(
-                            child: Text('الإجابة الصحيحة',
-                                style: new TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 13.0,
-                                  //color: Colors.orange,
-                                  fontFamily: 'Kufi',
-                                )),
-                          ),
-                          Center(
-                            child: Text('السؤال ',
-                                style: new TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 13.0,
-                                  //color: Colors.orange,
-                                  fontFamily: 'Kufi',
-                                )),
-                          ),
-                          Center(
-                            child: Text('N°',
-                                style: new TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 13.0,
-                                  //color: Colors.orange,
-                                  fontFamily: 'Kufi',
-                                )),
-                          )
-                        ]),
-                  ]),
-              Column(
-                children: List.from(
-                  widget._resultWidget.map(
-                    (result) => Table(
-                        columnWidths: const {
-                          0: FlexColumnWidth(3),
-                          1: FlexColumnWidth(3),
-                          2: FlexColumnWidth(6),
-                          3: FlexColumnWidth(1),
-                        },
-                        border: const TableBorder(
-                          //horizontalInside: BorderSide(width: 1, color: Colors.blue, style: BorderStyle.solid),
-                          bottom: BorderSide(
-                              color: Color.fromARGB(252, 66, 66, 66), width: 1),
-                          horizontalInside: BorderSide(
-                              color: Color.fromARGB(255, 25, 15, 170),
-                              width: 1,
-                              style: BorderStyle.solid),
-                        ), // Allows to add a border decoration around your table
-                        children: [
-                          TableRow(children: [
-                            result.repU ==
-                                    result
-                                        .correctRe //  correct anwser color is green and wrong anwser is red
-                                ? const Center(
-                                    child: Icon(
-                                      Icons.check,
-                                      size: 31,
-                                      color: Colors.green,
-                                    ),
-                                    /* Text(result.repU,
-                                        style: const TextStyle(
-                                          fontSize: 13.0,
-                                          color: Colors.lightGreen,
-                                          //color: Colors.green,
-                                          fontFamily: 'Kufi',
-                                        )),*/
-                                  )
-                                : result.repU == ' '
-                                    ? const Center(
-                                        child: Text(' لم تجب على هذا السؤال ',
-                                            textDirection: TextDirection.rtl,
-                                            style: TextStyle(
-                                                fontSize: 13.0,
-                                                color: Colors.orange,
-                                                fontFamily: 'Kufi',
-                                                fontWeight: FontWeight.bold)),
-                                      )
-                                    : Center(
-                                        child: Text(result.repU,
-                                            textDirection: TextDirection.rtl,
-                                            style: const TextStyle(
-                                                fontSize: 13.0,
-                                                color: Colors.red,
-                                                fontFamily: 'Kufi',
-                                                fontWeight: FontWeight.bold)),
-                                      ),
-                            Center(
-                              child: Text(result.correctRe,
-                                  textDirection: TextDirection.rtl,
-                                  style: const TextStyle(
-                                      fontSize: 13.0,
-                                      color: Colors.green,
-                                      fontFamily: 'Kufi',
-                                      fontWeight: FontWeight.bold)),
-                            ),
-                            Text(result.textQ,
-                                textDirection: TextDirection.rtl,
-                                style: const TextStyle(
-                                  fontSize: 13.0,
-                                  fontWeight: FontWeight.bold,
-                                  //color: Colors.orange,
-                                  fontFamily: 'Kufi',
-                                )),
-                            Text((count++).toString(),
-                                textDirection: TextDirection.rtl,
-                                style: const TextStyle(
-                                  fontSize: 13.0,
-                                  //color: Colors.orange,
-                                  fontFamily: 'Kufi',
-                                ))
-                          ]),
-                        ]),
-                  ),
-                ),
-              )
-            ],
-          )
-        ],
-      )),
+            ),
+          );
+        },
+        childCount: widget.resultWidgets.length,
+      ),
+    );
+  }
+
+  Widget _buildDetailRow(String label, String value, Color valueColor) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        Expanded(
+          child: Text(
+            value,
+            textAlign: TextAlign.right,
+            textDirection: TextDirection.rtl,
+            style: TextStyle(
+              color: valueColor,
+              fontSize: 14,
+              fontFamily: 'Kufi',
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          label,
+          style: const TextStyle(
+            color: Colors.white38,
+            fontSize: 13,
+            fontFamily: 'Kufi',
+          ),
+        ),
+      ],
     );
   }
 }
