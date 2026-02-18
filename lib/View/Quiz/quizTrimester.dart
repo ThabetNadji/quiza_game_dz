@@ -81,7 +81,7 @@ class _QuizTrimesterState extends State<QuizTrimester> {
     var futureExams = quizeServe.getExames(widget.courseName, widget.trimester);
 
     return CupertinoPageScaffold(
-      backgroundColor: isDark ? IOSTheme.darkBackground : IOSTheme.lightBackground,
+      backgroundColor: isDark ? IOSTheme.scaffoldBackgroundDark : IOSTheme.scaffoldBackgroundLight,
       navigationBar: CupertinoNavigationBar(
         backgroundColor: isDark 
             ? IOSTheme.darkCardBackground.withOpacity(0.8) 

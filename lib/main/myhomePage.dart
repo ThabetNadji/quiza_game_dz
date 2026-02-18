@@ -11,8 +11,8 @@ class HomePage extends StatelessWidget {
     return CupertinoTabScaffold(
       tabBar: CupertinoTabBar(
         backgroundColor: CupertinoTheme.brightnessOf(context) == Brightness.dark
-            ? IOSTheme.darkCardBackground.withOpacity(0.8)
-            : CupertinoColors.white.withOpacity(0.8),
+            ? IOSTheme.bottomNavBackgroundDark.withOpacity(0.8)
+            : IOSTheme.bottomNavBackgroundLight.withOpacity(0.8),
         activeColor: CupertinoColors.systemOrange,
         inactiveColor: CupertinoColors.systemGrey,
         items: const [

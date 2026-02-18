@@ -22,7 +22,7 @@ class contactUs extends StatelessWidget {
     final isDark = brightness == Brightness.dark;
 
     return CupertinoPageScaffold(
-      backgroundColor: isDark ? IOSTheme.darkBackground : IOSTheme.lightBackground,
+      backgroundColor: isDark ? IOSTheme.scaffoldBackgroundDark : IOSTheme.scaffoldBackgroundLight,
       navigationBar: CupertinoNavigationBar(
         middle: const Text('تواصل معنا', style: TextStyle(fontFamily: 'Kufi')),
         backgroundColor: isDark 

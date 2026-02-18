@@ -143,7 +143,7 @@ class _quizHomeState extends State<quizHome> {
     final isDark = brightness == Brightness.dark;
 
     return CupertinoPageScaffold(
-      backgroundColor: isDark ? IOSTheme.darkBackground : IOSTheme.lightBackground,
+      backgroundColor: isDark ? IOSTheme.scaffoldBackgroundDark : IOSTheme.scaffoldBackgroundLight,
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
         slivers: [

@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'dart:ui';
 import 'package:quiz_game_dz/View/Quiz/quizIndex.dart';
 import 'package:quiz_game_dz/View/Quiz/quizMain.dart';
 import 'package:quiz_game_dz/View/Quiz/signInWelcome.dart';
@@ -31,39 +32,48 @@ class _HomePage2State extends State<HomePage2> {
     final brightness = CupertinoTheme.brightnessOf(context);
     final isDark = brightness == Brightness.dark;
 
+    
+
     return Directionality(
       textDirection: TextDirection.rtl,
       child: CupertinoPageScaffold(
-        backgroundColor: isDark ? IOSTheme.darkBackground : IOSTheme.lightBackground,
+        backgroundColor: isDark
+            ? IOSTheme.scaffoldBackgroundDark
+            : IOSTheme.scaffoldBackgroundLight,
         navigationBar: CupertinoNavigationBar(
-          middle: const Text('Bem Quiz Game Dz', style: TextStyle(fontFamily: 'Kufi')),
-          backgroundColor: isDark 
-              ? IOSTheme.darkCardBackground.withOpacity(0.8) 
+          middle: const Text('Bem Quiz Game Dz',
+              style: TextStyle(fontFamily: 'Kufi')),
+          backgroundColor: isDark
+              ? IOSTheme.darkCardBackground.withOpacity(0.8)
               : CupertinoColors.white.withOpacity(0.8),
           border: null,
         ),
         child: SafeArea(
           child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+            physics: const AlwaysScrollableScrollPhysics(
+                parent: BouncingScrollPhysics()),
             slivers: [
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: IOSTheme.spacing4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: IOSTheme.spacing4),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const SizedBox(height: IOSTheme.spacing2),
-                      HeroCard(
-                        child: _buildCountdownContent(isDark),
-                      ),
+                      _buildCountdownContent(isDark),
                       const SizedBox(height: IOSTheme.spacing6),
                       PremiumCard(
+                        backgroundColor: isDark
+                            ? Color(0xFF000000)
+                            : CupertinoColors.white.withOpacity(0.8),
                         onPressed: () {
                           if (userGlobal.isLoginWithGoogle == true) {
                             Navigator.push(
                               context,
                               CupertinoPageRoute(
-                                builder: (context) => quizIndex(userGlobal.getUserInfo()),
+                                builder: (context) =>
+                                    quizIndex(userGlobal.getUserInfo()),
                               ),
                             );
                           } else {
@@ -75,60 +85,111 @@ class _HomePage2State extends State<HomePage2> {
                             );
                           }
                         },
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'إبدء المراجعة',
-                                    style: IOSTheme.title2.copyWith(
-                                      color: isDark ? IOSTheme.darkTextPrimary : IOSTheme.lightTextPrimary,
-                                      fontFamily: 'Kufi',
-                                    ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(25),
+                          child: Stack(
+                            children: [
+                              // 🌫 Glass blur background
+                              BackdropFilter(
+                                filter:
+                                    ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: IOSTheme.spacing4,
+                                      horizontal: IOSTheme.spacing4),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withOpacity(0.15),
+                                    borderRadius: BorderRadius.circular(20),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.12),
+                                        blurRadius: 12,
+                                        offset: const Offset(0, 6),
+                                      ),
+                                    ],
                                   ),
-                                  const SizedBox(height: IOSTheme.spacing2),
-                                  Text(
-                                    'أسئلة تفاعلية لجميع المواد',
-                                    style: IOSTheme.body.copyWith(
-                                      color: isDark ? IOSTheme.darkTextSecondary : IOSTheme.lightTextSecondary,
-                                      fontFamily: 'Kufi',
-                                      fontSize: 15,
-                                    ),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              'إبدء المراجعة',
+                                              style: IOSTheme.title2.copyWith(
+                                                color: isDark
+                                                    ? IOSTheme.darkTextPrimary
+                                                    : IOSTheme.lightTextPrimary,
+                                                fontFamily: 'Kufi',
+                                              ),
+                                            ),
+                                            const SizedBox(
+                                                height: IOSTheme.spacing2),
+                                            Text(
+                                              'أسئلة تفاعلية لجميع المواد',
+                                              style: IOSTheme.body.copyWith(
+                                                color: isDark
+                                                    ? IOSTheme.darkTextSecondary
+                                                    : IOSTheme
+                                                        .lightTextSecondary,
+                                                fontFamily: 'Kufi',
+                                                fontSize: 15,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      Container(
+                                        padding: const EdgeInsets.all(
+                                            IOSTheme.spacing3),
+                                        decoration: const BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: CupertinoColors.activeGreen,
+                                        ),
+                                        child: const Icon(
+                                          CupertinoIcons.play_fill,
+                                          color: CupertinoColors.white,
+                                          size: 28,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ],
+                                ),
                               ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.all(IOSTheme.spacing3),
-                              decoration: const BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: CupertinoColors.activeGreen,
+
+                              // ✨ Asymmetric corner glass border highlight
+                              Positioned.fill(
+                                child: IgnorePointer(
+                                  child: CustomPaint(
+                                    painter: _AsymmetricGlassBorderPainter(),
+                                  ),
+                                ),
                               ),
-                              child: const Icon(
-                                CupertinoIcons.play_fill,
-                                color: CupertinoColors.white,
-                                size: 28,
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                       const SizedBox(height: IOSTheme.spacing8),
-                      Text(
+                      /* Text(
                         'روابط سريعة',
                         style: IOSTheme.headline.copyWith(
-                          color: isDark ? IOSTheme.darkTextSecondary : IOSTheme.lightTextSecondary,
+                          color: isDark
+                              ? IOSTheme.darkTextSecondary
+                              : IOSTheme.lightTextSecondary,
                           fontFamily: 'Kufi',
                         ),
                       ),
                       const SizedBox(height: IOSTheme.spacing2),
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(IOSTheme.cardRadius),
+                        borderRadius:
+                            BorderRadius.circular(IOSTheme.cardRadius),
                         child: Container(
-                          color: isDark ? IOSTheme.darkSurface : IOSTheme.lightSurface,
+                          color: isDark
+                              ? IOSTheme.darkSurface
+                              : IOSTheme.lightSurface,
                           child: Column(
                             children: [
                               _buildListTile(
@@ -136,7 +197,8 @@ class _HomePage2State extends State<HomePage2> {
                                 iconColor: CupertinoColors.systemOrange,
                                 title: 'قيم التطبيق',
                                 isDark: isDark,
-                                onTap: () => _launchURL('https://play.google.com/store/apps/details?id=com.examens.quiz_game_dz'),
+                                onTap: () => _launchURL(
+                                    'https://play.google.com/store/apps/details?id=com.examens.quiz_game_dz'),
                               ),
                               _buildDivider(isDark),
                               _buildListTile(
@@ -144,14 +206,15 @@ class _HomePage2State extends State<HomePage2> {
                                 iconColor: CupertinoColors.systemBlue,
                                 title: 'تطبيقات أخرى',
                                 isDark: isDark,
-                                onTap: () => _launchURL('https://play.google.com/store/apps/dev?id=5349427085100767597&pli=1'),
+                                onTap: () => _launchURL(
+                                    'https://play.google.com/store/apps/dev?id=5349427085100767597&pli=1'),
                                 isLast: true,
                               ),
                             ],
                           ),
                         ),
                       ),
-                      const SizedBox(height: IOSTheme.spacing16),
+                      const SizedBox(height: IOSTheme.spacing16), */
                       Center(
                         child: Text(
                           'جميع الحقوق محفوظة © $now ExamensDZ',
@@ -183,7 +246,7 @@ class _HomePage2State extends State<HomePage2> {
       daysRemaining: daysRemaining,
       hoursRemaining: hoursRemaining,
       isDark: isDark,
-    );
+    ); 
   }
 
   Widget _buildTimeBlock(String value, String label) {
@@ -223,7 +286,8 @@ class _HomePage2State extends State<HomePage2> {
       padding: EdgeInsets.zero,
       pressedOpacity: 0.7,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: IOSTheme.spacing4, vertical: 12),
+        padding: const EdgeInsets.symmetric(
+            horizontal: IOSTheme.spacing4, vertical: 12),
         child: Row(
           children: [
             Container(
@@ -239,7 +303,9 @@ class _HomePage2State extends State<HomePage2> {
               child: Text(
                 title,
                 style: IOSTheme.body.copyWith(
-                  color: isDark ? IOSTheme.darkTextPrimary : IOSTheme.lightTextPrimary,
+                  color: isDark
+                      ? IOSTheme.darkTextPrimary
+                      : IOSTheme.lightTextPrimary,
                   fontFamily: 'Kufi',
                   fontWeight: FontWeight.w500,
                 ),
@@ -265,3 +331,37 @@ class _HomePage2State extends State<HomePage2> {
     );
   }
 }
+
+class _AsymmetricGlassBorderPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final radius = 20.0;
+    final rrect = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(radius),
+    );
+
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+
+    // Gradient highlights only on top-right & bottom-left
+    paint.shader = LinearGradient(
+      begin: Alignment.topRight,
+      end: Alignment.bottomLeft,
+      colors: [
+        Colors.white.withOpacity(0.0), // top-left
+        Colors.white.withOpacity(0.4), // top-right
+        Colors.white.withOpacity(0.0), // bottom-right
+        Colors.white.withOpacity(0.4), // bottom-left
+      ],
+      stops: const [0.0, 0.25, 0.75, 1.0],
+    ).createShader(Offset.zero & size);
+
+    canvas.drawRRect(rrect, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+

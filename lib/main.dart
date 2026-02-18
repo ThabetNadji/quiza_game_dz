@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:quiz_game_dz/Controller/GetSounds.dart';
+import 'package:quiz_game_dz/design_system/ios_theme.dart';
 import 'Model/users.dart';
 import 'main/theme.dart';
 import 'Controller/GetConroller.dart';
@@ -107,7 +108,7 @@ class _MyEduAppState extends State<MyEduApp> with WidgetsBindingObserver {
         DefaultWidgetsLocalizations.delegate,
       ],
       theme: const CupertinoThemeData(
-        primaryColor: CupertinoColors.systemGreen,
+        primaryColor: IOSTheme.mainColor,
         brightness: Brightness.dark,
       ),
       home: HomePage(),

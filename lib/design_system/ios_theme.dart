@@ -17,7 +17,7 @@ class IOSTheme {
   
   static const darkBackground = Color(0xFF000000);
   static const darkSurface = Color(0xFF1C1C1E); // System Grey 6 Dark
-  static const darkSecondarySurface = Color(0xFF2C2C2E);
+  static const darkSecondarySurface = Color.fromARGB(255, 71, 71, 71);
 
   // Text
   static const lightTextPrimary = Color(0xFF000000);
@@ -102,7 +102,30 @@ class IOSTheme {
   static const double buttonRadius = 12.0;
 
   // Additional surfaces for Dark Mode
-  static const darkCardBackground = Color(0xFF1C1C1E);
+  static const darkCardBackground =darkSecondarySurface;
+
+  // ==================== APP SPECIFIC COLORS ====================
+  /// Scaffold background color
+  static const scaffoldBackgroundLight = lightBackground;
+  static const scaffoldBackgroundDark = darkBackground;
+
+  /// Main primary color
+  static const mainColor = primaryColor;
+
+  /// Bottom Navigation Bar background color
+  static const bottomNavBackgroundLight = lightSurface;
+  static const bottomNavBackgroundDark = darkSecondarySurface;
+
+  /// Main surface gradient for the quiz widget
+  static const mainSurfaceGradient = RadialGradient(
+    center: Alignment.center,
+    radius: 1.5,
+    colors: [
+      Color(0xFF032154),
+      mainColor,
+      Color(0xFF000428),
+    ],
+  );
 
   // ==================== SHADOWS ====================
   // Subtle, diffuse shadows for depth without blur

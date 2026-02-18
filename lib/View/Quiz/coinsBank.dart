@@ -95,7 +95,7 @@ class _coinsBankState extends State<coinsBank> with TickerProviderStateMixin {
     final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
     
     return CupertinoPageScaffold(
-      backgroundColor: isDark ? IOSTheme.darkBackground : IOSTheme.lightBackground,
+      backgroundColor: isDark ? IOSTheme.scaffoldBackgroundDark : IOSTheme.scaffoldBackgroundLight,
       navigationBar: CupertinoNavigationBar(
         middle: const Text('بنك العملات', style: TextStyle(fontFamily: 'Kufi')),
         backgroundColor: isDark 

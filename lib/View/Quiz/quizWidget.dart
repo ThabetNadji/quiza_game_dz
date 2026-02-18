@@ -397,16 +397,8 @@ class _QuizWidgetState extends State<QuizWidget> with SingleTickerProviderStateM
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
-          color: Color(0xFF010842),
-          gradient: RadialGradient(
-            center: Alignment.center,
-            radius: 1.5,
-            colors: [
-              Color(0xFF032154),
-              Color(0xFF010842),
-              Color(0xFF000428),
-            ],
-          ),
+          color: Colors.transparent,
+          gradient: IOSTheme.mainSurfaceGradient,
         ),
         child: SafeArea(
           child: Column(

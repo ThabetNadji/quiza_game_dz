@@ -116,7 +116,7 @@ class login_pageWidgetState extends State<signInWelcome> with TickerProviderStat
     final isDark = brightness == Brightness.dark;
 
     return CupertinoPageScaffold(
-      backgroundColor: isDark ? IOSTheme.darkBackground : IOSTheme.lightBackground,
+      backgroundColor: isDark ? IOSTheme.scaffoldBackgroundDark : IOSTheme.scaffoldBackgroundLight,
       child: Stack(
         children: [
           // Animated gradient background

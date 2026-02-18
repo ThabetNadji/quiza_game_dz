@@ -162,14 +162,17 @@ class _MyProfileState extends State<MyProfile> {
                           size: 16,
                         ),
                         const SizedBox(width: 8),
-                        Text(
-                          'ID: ${widget.user.getUserID()}',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: isDark 
-                              ? IOSTheme.darkTextSecondary 
-                              : IOSTheme.lightTextSecondary,
-                            fontFamily: 'Kufi',
+                        Flexible(
+                          child: Text(
+                            'ID: ${widget.user.getUserID()}',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: isDark 
+                                ? IOSTheme.darkTextSecondary 
+                                : IOSTheme.lightTextSecondary,
+                              fontFamily: 'Kufi',
+                            ),
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],
