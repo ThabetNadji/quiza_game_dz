@@ -43,17 +43,30 @@ class _ShowResultWidgetState extends State<ShowResultWidget> {
     if (_hasProcessed) return;
     _hasProcessed = true;
 
-    // 1. Update Score and Save Exam
-    int currentUserScore = userGlobal.getUserInfo().getScore();
-    if (currentUserScore < 0) currentUserScore = 0; // fallback for uninitialized
+    try {
+      final String uID = userGlobal.getUserInfo().getUserID();
+      if (uID == '/' || uID.isEmpty) return;
 
-    int scoreGlobal = widget.scoreExam + currentUserScore;
-    userGlobal.getUserInfo().setScore(scoreGlobal);
-    
-    // Update score in backend - SEND SESSION SCORE (delta)
-    await _quizService.updateScore(userGlobal.getUserInfo().getUserID(), widget.scoreExam);
+      // 1. Update Global Score in memory
+      int currentUserScore = userGlobal.getUserInfo().getScore();
+      if (currentUserScore < 0) currentUserScore = 0;
+      int newTotalScore = widget.scoreExam + currentUserScore;
+      userGlobal.getUserInfo().setScore(newTotalScore);
+      
+      // 2. Sync everything to server
+      // We await these to ensure they complete before the user leaves the screen
+      await Future.wait<dynamic>([
+        _quizService.updateScore(uID, newTotalScore),
+        _saveExamRecord(uID),
+      ]);
+      
+      print("Results synchronization complete for user: $uID");
+    } catch (e) {
+      print("Error in _processResults: $e");
+    }
+  }
 
-    // Save exam record
+  Future<void> _saveExamRecord(String uID) async {
     String? seasonValue = await _quizService.getSeason();
     if (seasonValue != null) {
       String s = seasonValue.toString();
@@ -63,12 +76,8 @@ class _ShowResultWidgetState extends State<ShowResultWidget> {
       String examNum = userGlobal.getExamNum();
       String examSchema = '$formattedSeason.$courseName.$trim.$examNum';
       
-      await _quizService.saveExam(userGlobal.getUserInfo().getUserID(), examSchema, widget.scoreExam);
+      await _quizService.saveExam(uID, examSchema, widget.scoreExam);
     }
-
-    // 2. Sync Final Coin Entry - SEND DELTA (-6 exit cost)
-    // The backend is additive, so -6 deducts from the balance.
-    await _quizService.setUserCoins(userGlobal.getUserInfo().getUserID(), -6);
   }
 
   bool myInterceptor(bool stopDefaultButtonEvent, RouteInfo info) {

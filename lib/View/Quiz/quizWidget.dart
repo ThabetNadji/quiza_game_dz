@@ -204,8 +204,10 @@ class _QuizWidgetState extends State<QuizWidget> with SingleTickerProviderStateM
       builder: (context) => CupertinoAlertDialog(
         title: const Text('تصويت الجمهور', style: TextStyle(fontFamily: 'Kufi', fontSize: 20)),
         content: Padding(
-          padding: const EdgeInsets.only(top: 15),
-          child: Column(
+          padding: const EdgeInsets.only(top: 25, bottom: 10),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: List.generate(4, (index) {
               final label = ['أ', 'ب', 'ج', 'د'][index];
               final percent = results[index] ?? 0;
@@ -213,43 +215,53 @@ class _QuizWidgetState extends State<QuizWidget> with SingleTickerProviderStateM
               
               if (isHidden) return const SizedBox.shrink();
 
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('%$percent', 
+                    style: const TextStyle(
+                      fontSize: 12, 
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white70
+                    )
+                  ),
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: Stack(
+                      alignment: Alignment.bottomCenter,
                       children: [
-                        Text('$label: ${currentAnswers[index]}', 
-                          style: const TextStyle(fontFamily: 'Kufi', fontSize: 13),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                        Container(
+                          width: 30,
+                          height: 120,
+                          color: Colors.white12,
                         ),
-                        Text('%$percent', style: const TextStyle(fontWeight: FontWeight.bold)),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: Stack(
-                        children: [
-                          Container(height: 8, color: Colors.white12),
-                          AnimatedContainer(
-                            duration: const Duration(milliseconds: 1000),
-                            height: 8,
-                            width: percent.toDouble() * 2, // approximation for width
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [Colors.orange, Colors.orangeAccent]
-                              ),
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 1200),
+                          curve: Curves.easeOutCubic,
+                          width: 30,
+                          height: percent.toDouble() * 1.2, // scale to fit 120 height
+                          decoration: const BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                                colors: [Colors.orangeAccent, Colors.orange]
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(label, 
+                    style: const TextStyle(
+                      fontFamily: 'Kufi', 
+                      fontSize: 18, 
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFFFFD700)
+                    )
+                  ),
+                ],
               );
             }),
           ),
@@ -274,7 +286,9 @@ class _QuizWidgetState extends State<QuizWidget> with SingleTickerProviderStateM
           ..removeWhere((i) => hiddenIndices.contains(i));
       
       int suggestionIndex;
-      int confidence = 65 + (new DateTime.now().millisecond % 30);
+      // Values: 40, 50, 60, 70, 80, 90, 100
+      final List<int> confidenceLevels = [40, 50, 60, 70, 80, 90, 100];
+      int confidence = confidenceLevels[DateTime.now().millisecond % confidenceLevels.length];
       
       // Randomly decide if the friend is correct (75% chance)
       bool isCorrectSuggestion = (new DateTime.now().millisecond % 100) < 75;
@@ -301,34 +315,102 @@ class _QuizWidgetState extends State<QuizWidget> with SingleTickerProviderStateM
   }
 
   void _showPhoneDialog(int index, int confidence) {
+    bool isCalling = true;
     final labels = ['أ', 'ب', 'ج', 'د'];
     final answerText = currentAnswers[index];
-    
+
     showCupertinoDialog(
       context: context,
-      builder: (context) => CupertinoAlertDialog(
-        title: Row(
-          children: const [
-            Icon(CupertinoIcons.phone_fill, color: Colors.green),
-            SizedBox(width: 8),
-            Text('الإتصال بصديق', style: TextStyle(fontFamily: 'Kufi')),
-          ],
-        ),
-        content: Padding(
-          padding: const EdgeInsets.only(top: 15),
-          child: Text(
-            'أهلاً! أنا متأكد بنسبة $confidence% أن الإجابة الصحيحة هي:\n\n'
-            '(${labels[index]}) $answerText',
-            style: const TextStyle(fontFamily: 'Kufi', fontSize: 16),
-            textAlign: TextAlign.center,
-          ),
-        ),
-        actions: [
-          CupertinoDialogAction(
-            child: const Text('شكراً يا صديقي', style: TextStyle(fontFamily: 'Kufi')),
-            onPressed: () => Navigator.pop(context),
-          ),
-        ],
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          if (isCalling) {
+            // Start a timer to transition from calling to talking
+            Future.delayed(const Duration(seconds: 3), () {
+              if (context.mounted) {
+                setDialogState(() => isCalling = false);
+                HapticFeedback.lightImpact();
+              }
+            });
+
+            return CupertinoAlertDialog(
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                   const SizedBox(height: 20),
+                   // Pulsing avatar simulation
+                   TweenAnimationBuilder<double>(
+                     tween: Tween(begin: 1.0, end: 1.2),
+                     duration: const Duration(milliseconds: 800),
+                     curve: Curves.easeInOut,
+                     builder: (context, value, child) {
+                       return Transform.scale(
+                         scale: value,
+                         child: Container(
+                           width: 80,
+                           height: 80,
+                           decoration: BoxDecoration(
+                             shape: BoxShape.circle,
+                             color: CupertinoColors.activeGreen.withOpacity(0.2),
+                             border: Border.all(color: CupertinoColors.activeGreen, width: 2),
+                           ),
+                           child: const Icon(CupertinoIcons.person_fill, size: 40, color: Colors.white70),
+                         ),
+                       );
+                     },
+                     onEnd: () {
+                       // This recreates the pulse
+                       // Actually TweenAnimationBuilder doesn't loop easily without a key change
+                     },
+                     // Use a key to force rebuild and loop
+                     key: UniqueKey(),
+                   ),
+                   const SizedBox(height: 30),
+                   const Text(
+                     'جاري الإتصال...',
+                     style: TextStyle(fontFamily: 'Kufi', fontSize: 18, fontWeight: FontWeight.bold),
+                     textDirection: TextDirection.rtl,
+                   ),
+                   const SizedBox(height: 10),
+                   const Text(
+                     'يرجى الانتظار قليلاً',
+                     style: TextStyle(fontFamily: 'Kufi', fontSize: 14, color: Colors.white54),
+                     textDirection: TextDirection.rtl,
+                   ),
+                   const SizedBox(height: 10),
+                ],
+              ),
+            );
+          }
+
+          return CupertinoAlertDialog(
+            title: Center(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: const [
+                  Text('الاتصال بصديق', style: TextStyle(fontFamily: 'Kufi')),
+                  SizedBox(width: 8),
+                  Icon(CupertinoIcons.phone_fill, color: Colors.green),
+                ],
+              ),
+            ),
+            content: Padding(
+              padding: const EdgeInsets.only(top: 15),
+              child: Text(
+                'أهلاً! أنا متأكد بنسبة $confidence% أن الإجابة الصحيحة هي:\n\n'
+                '(${labels[index]}) $answerText',
+                style: const TextStyle(fontFamily: 'Kufi', fontSize: 16),
+                textAlign: TextAlign.right,
+                textDirection: TextDirection.rtl,
+              ),
+            ),
+            actions: [
+              CupertinoDialogAction(
+                child: const Text('شكراً يا صديقي', style: TextStyle(fontFamily: 'Kufi')),
+                onPressed: () => Navigator.pop(context),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -372,6 +454,14 @@ class _QuizWidgetState extends State<QuizWidget> with SingleTickerProviderStateM
 
   void _showResults() {
     userGlobal.pauseAudio();
+    
+    // Deduct 4 coins when ending the game (finished all questions)
+    _coinsController.incrementCoins(-4);
+    final String uID = userGlobal.getUserInfo().getUserID();
+    if (uID != '/' && uID.isNotEmpty) {
+      _quizService.setUserCoins(uID, -4);
+    }
+
     List<resultWidget> showResultList = userGlobal.getUserInwserList().map((ans) {
       return resultWidget(ans.questionText, ans.userInwserQuestion, ans.correInwser);
     }).toList();
@@ -431,8 +521,14 @@ class _QuizWidgetState extends State<QuizWidget> with SingleTickerProviderStateM
             children: [
               IconButton(
                 icon: const Icon(CupertinoIcons.multiply, color: Colors.white, size: 28),
-                onPressed: () {
+                onPressed: () async {
                   userGlobal.pauseAudio();
+                  // Deduct 4 coins for early exit/ending the game manually
+                  _coinsController.incrementCoins(-4);
+                  final String uID = userGlobal.getUserInfo().getUserID();
+                  if (uID != '/' && uID.isNotEmpty) {
+                    _quizService.setUserCoins(uID, -4);
+                  }
                   Navigator.pop(context);
                 },
               ),
@@ -666,6 +762,8 @@ class _QuizWidgetState extends State<QuizWidget> with SingleTickerProviderStateM
       return const SizedBox.shrink();
     }
 
+    final label = ['أ', 'ب', 'ج', 'د'][index];
+
     return GestureDetector(
       onTap: () => _handleAnswer(index),
       child: CustomPaint(
@@ -681,16 +779,31 @@ class _QuizWidgetState extends State<QuizWidget> with SingleTickerProviderStateM
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
           child: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
-            child: Text(
-              currentAnswers[index],
+            child: RichText(
               textAlign: TextAlign.center,
               textDirection: TextDirection.rtl,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                fontFamily: 'Kufi',
-                height: 1.3,
+              text: TextSpan(
+                children: [
+                  TextSpan(
+                    text: '$label: ',
+                    style: const TextStyle(
+                      color: Color(0xFFFFD700), // Gold for the label
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: 'Kufi',
+                    ),
+                  ),
+                  TextSpan(
+                    text: currentAnswers[index],
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: 'Kufi',
+                      height: 1.3,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
