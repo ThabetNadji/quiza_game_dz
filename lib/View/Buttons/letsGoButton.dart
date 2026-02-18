@@ -1,8 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'dart:ui';
 import 'package:get/get.dart';
-import 'package:quickalert/models/quickalert_type.dart';
-import 'package:quickalert/widgets/quickalert_dialog.dart';
 import 'package:quiz_game_dz/Model/question.dart';
 import 'package:quiz_game_dz/Model/userDetails.dart';
 import 'package:quiz_game_dz/Services/quizServices.dart';
@@ -27,14 +26,66 @@ class LetsGoButton extends StatelessWidget {
   final coinsController _coinsController = Get.put(coinsController());
 
   void showAlertDialog(BuildContext context) {
-    QuickAlert.show(
+    showCupertinoDialog(
       context: context,
-      type: QuickAlertType.warning,
-      confirmBtnText: 'OK',
-      titleColor: Colors.orange,
-      backgroundColor: Colors.white60,
-      confirmBtnColor: Colors.orange,
-      text: " عذرا, ليس لديك القيمة الكافية من العملات لإجتياز هذا الإختبار (10 عملات على الأقل)، قم بالتوجه الى ' بنك العملات ' لجمع أكبر قدر من العملات لتتمكن من إجتياز أكبر عدد من الإختبارات ",
+      builder: (BuildContext context) {
+        return BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Container(
+            color: Colors.black.withOpacity(0.3),
+            child: CupertinoAlertDialog(
+              title: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min, // optional, keeps them tight
+                children: [
+                  Icon(
+                    CupertinoIcons.exclamationmark_triangle_fill,
+                    color: CupertinoColors.systemOrange,
+                    size: 24,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'تحذير',
+                    style: TextStyle(
+                      fontFamily: 'Kufi',
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: CupertinoColors.systemOrange,
+                    ),
+                  ),
+                ],
+              ),
+              content: const Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: Text(
+                  "عذرا, ليس لديك القيمة الكافية من العملات لإجتياز هذا الإختبار (10 عملات على الأقل)، قم بالتوجه الى ' بنك العملات ' لجمع أكبر قدر من العملات لتتمكن من إجتياز أكبر عدد من الإختبارات",
+                  style: TextStyle(
+                    fontFamily: 'Kufi',
+                    fontSize: 16,
+                    color: CupertinoColors.white,
+                    height: 1.4,
+                  ),
+                  textAlign: TextAlign.right,
+                  textDirection: TextDirection.rtl,
+                ),
+              ),
+              actions: [
+                CupertinoDialogAction(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text(
+                    'موافق',
+                    style: TextStyle(
+                      fontFamily: 'Kufi',
+                      fontWeight: FontWeight.w600,
+                      color: CupertinoColors.activeGreen,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -64,31 +115,35 @@ class LetsGoButton extends StatelessWidget {
               } else if (data is String) {
                 coins_ = int.tryParse(data) ?? 0;
               }
-              
+
               if (coins_ >= 10) {
                 Navigator.pushReplacement(
                   context,
                   CupertinoPageRoute(
                     builder: (context) => FutureBuilder(
-                      future: _quizService.getListQuestion(examNum, courseName, trim),
+                      future: _quizService.getListQuestion(
+                          examNum, courseName, trim),
                       builder: (context, snapshot) {
                         if (snapshot.hasData) {
-                          final List<Map<String, dynamic>> listMap = snapshot.data;
+                          final List<Map<String, dynamic>> listMap =
+                              snapshot.data;
                           final List<question> listQuestion = [];
-                          
+
                           for (var map in listMap) {
                             final q = question();
                             q.set_Question(
-                              map['rep1'], map['rep2'], map['rep3'], map['rep4'],
-                              map['questionText'], map['correctRepNum']
-                            );
+                                map['rep1'],
+                                map['rep2'],
+                                map['rep3'],
+                                map['rep4'],
+                                map['questionText'],
+                                map['correctRepNum']);
                             listQuestion.add(q);
                           }
 
                           final userX = userDetails(
-                            userGlobal.getUserInfo().getUserName(),
-                            userGlobal.getUserInfo().getUserID()
-                          );
+                              userGlobal.getUserInfo().getUserName(),
+                              userGlobal.getUserInfo().getUserID());
 
                           return QuizWidget(
                             listQuiz: listQuestion,
@@ -130,7 +185,8 @@ class LetsGoButton extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const CupertinoActivityIndicator(radius: 20, color: CupertinoColors.white),
+            const CupertinoActivityIndicator(
+                radius: 20, color: CupertinoColors.white),
             const SizedBox(height: 24),
             Text(
               'جاري تحضير الإختبار رقم $examNum',

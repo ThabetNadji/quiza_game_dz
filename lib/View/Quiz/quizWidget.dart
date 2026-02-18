@@ -335,16 +335,16 @@ class _QuizWidgetState extends State<QuizWidget> with SingleTickerProviderStateM
     showCupertinoDialog(
       context: context,
       builder: (context) => CupertinoAlertDialog(
-        title: const Text('????', style: TextStyle(fontFamily: 'Kufi')),
+        title: const Text('تحذير', style: TextStyle(fontFamily: 'Kufi')),
         content: const Text(
-          '??? ???? ???? ??? ?? ???????. ????? ??? 10 ????? ??? ????? ???????? ??? ????????.',
+          'تحتاج قيمة 10 عملات لاستخدام هذه الميزة',
           style: TextStyle(fontFamily: 'Kufi'),
         ),
         actions: [
           CupertinoDialogAction(
             isDefaultAction: true,
             onPressed: () => Navigator.pop(context),
-            child: const Text('????', style: TextStyle(fontFamily: 'Kufi')),
+            child: const Text('إغلاق', style: TextStyle(fontFamily: 'Kufi')),
           ),
         ],
       ),
@@ -369,6 +369,14 @@ class _QuizWidgetState extends State<QuizWidget> with SingleTickerProviderStateM
 
   void _showResults() {
     userGlobal.pauseAudio();
+    
+    // ✅ Save exam results to backend for statistics
+    final String uID = userGlobal.getUserInfo().getUserID();
+    if (uID != '/' && uID.isNotEmpty) {
+      // Construct exam schema: courseName.trim.examNum
+      String examSchema = '${userGlobal.getExamName()}.${userGlobal.getTrimester()}.${userGlobal.getExamNum()}';
+      _quizService.saveExam(uID, examSchema, widget.userDet.getScore());
+    }
     
     // Deduct 4 coins when ending the game (finished all questions)
     _coinsController.incrementCoins(-4);
@@ -397,8 +405,14 @@ class _QuizWidgetState extends State<QuizWidget> with SingleTickerProviderStateM
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
-          color: Colors.transparent,
-          gradient: IOSTheme.mainSurfaceGradient,
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xFF032154), // Dark blue top
+              Color(0xFF010842), // Darker blue bottom
+            ],
+          ),
         ),
         child: SafeArea(
           child: Column(

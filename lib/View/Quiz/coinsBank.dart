@@ -19,12 +19,12 @@ class coinsBank extends StatefulWidget {
 class _coinsBankState extends State<coinsBank> with TickerProviderStateMixin {
   final adRewerd_video_Manager = ad_reward_video_manager();
   final coinsController _coinsController = Get.put(coinsController());
-  
+
   late AnimationController _fadeController;
   late AnimationController _scaleController;
   late AnimationController _slideController;
   late AnimationController _pulseController;
-  
+
   late Animation<double> _fadeAnimation;
   late Animation<double> _scaleAnimation;
   late Animation<Offset> _slideAnimation;
@@ -93,13 +93,15 @@ class _coinsBankState extends State<coinsBank> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
-    
+
     return CupertinoPageScaffold(
-      backgroundColor: isDark ? IOSTheme.scaffoldBackgroundDark : IOSTheme.scaffoldBackgroundLight,
+      backgroundColor: isDark
+          ? IOSTheme.scaffoldBackgroundDark
+          : IOSTheme.scaffoldBackgroundLight,
       navigationBar: CupertinoNavigationBar(
         middle: const Text('بنك العملات', style: TextStyle(fontFamily: 'Kufi')),
-        backgroundColor: isDark 
-            ? IOSTheme.darkCardBackground.withOpacity(0.8) 
+        backgroundColor: isDark
+            ? IOSTheme.darkCardBackground.withOpacity(0.8)
             : CupertinoColors.white.withOpacity(0.8),
         border: null,
       ),
@@ -109,7 +111,7 @@ class _coinsBankState extends State<coinsBank> with TickerProviderStateMixin {
           physics: const BouncingScrollPhysics(),
           children: [
             const SizedBox(height: 20),
-            
+
             // Animated coins image
             FadeTransition(
               opacity: _fadeAnimation,
@@ -118,17 +120,17 @@ class _coinsBankState extends State<coinsBank> with TickerProviderStateMixin {
                 child: _buildCoinsImage(context, isDark),
               ),
             ),
-            
+
             const SizedBox(height: 24),
-            
+
             // Coins balance
             FadeTransition(
               opacity: _fadeAnimation,
               child: _buildCoinsBalance(context, isDark),
             ),
-            
+
             const SizedBox(height: 32),
-            
+
             // Info section
             SlideTransition(
               position: _slideAnimation,
@@ -143,7 +145,7 @@ class _coinsBankState extends State<coinsBank> with TickerProviderStateMixin {
                 ),
               ),
             ),
-            
+
             const SizedBox(height: 40),
           ],
         ),
@@ -181,49 +183,50 @@ class _coinsBankState extends State<coinsBank> with TickerProviderStateMixin {
 
   Widget _buildCoinsBalance(BuildContext context, bool isDark) {
     return Obx(() => _coinsController.coins.value == 0
-      ? Container(
-          padding: const EdgeInsets.all(20),
-          child: const CupertinoActivityIndicator(radius: 16),
-        )
-      : Center(child:Directionality(
-          textDirection: TextDirection.rtl,
-          child: PremiumCard(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'عملاتك : ${_coinsController.coins.value}',
-                  style: TextStyle(
-                    fontFamily: 'Kufi',
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: isDark 
-                      ? IOSTheme.darkTextPrimary 
-                      : IOSTheme.lightTextPrimary,
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: CupertinoColors.systemOrange.withOpacity(0.2),
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: CupertinoColors.systemOrange.withOpacity(0.4),
-                      width: 2,
+        ? Container(
+            padding: const EdgeInsets.all(20),
+            child: const CupertinoActivityIndicator(radius: 16),
+          )
+        : Center(
+            child: Directionality(
+              textDirection: TextDirection.rtl,
+              child: PremiumCard(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'عملاتك : ${_coinsController.coins.value}',
+                      style: TextStyle(
+                        fontFamily: 'Kufi',
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: isDark
+                            ? IOSTheme.darkTextPrimary
+                            : IOSTheme.lightTextPrimary,
+                      ),
                     ),
-                  ),
-                  child: const FaIcon(
-                    FontAwesomeIcons.coins,
-                    color: CupertinoColors.systemOrange,
-                    size: 24,
-                  ),
+                    const SizedBox(width: 16),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: CupertinoColors.systemOrange.withOpacity(0.2),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: CupertinoColors.systemOrange.withOpacity(0.4),
+                          width: 2,
+                        ),
+                      ),
+                      child: const FaIcon(
+                        FontAwesomeIcons.coins,
+                        color: CupertinoColors.systemOrange,
+                        size: 24,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
-          ),
-        ),)
-    );
+          ));
   }
 
   Widget _buildInfoSection(BuildContext context, bool isDark) {
@@ -248,55 +251,57 @@ class _coinsBankState extends State<coinsBank> with TickerProviderStateMixin {
                   ),
                 ),
                 const SizedBox(width: 16),
-                Expanded(
-  child: Directionality(
-    textDirection: TextDirection.rtl,
-    child: Text(
-      'أحصل على 4 عملات مقابل كل إعلان تشاهده',
-      textAlign: TextAlign.start, // 'start' will be right side in RTL
-      style: const TextStyle(
-        fontFamily: 'Kufi',
-        fontSize: 15,
-        fontWeight: FontWeight.bold,
-        color: CupertinoColors.systemGreen,
-        height: 1.5,
-      ),
-    ),
-  ),
-),
+                const Expanded(
+                  child: Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: Text(
+                      'أحصل على 12 عملة مقابل كل إعلان تشاهده',
+                      textAlign:
+                          TextAlign.start, // 'start' will be right side in RTL
+                      style: const TextStyle(
+                        fontFamily: 'Kufi',
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: CupertinoColors.systemGreen,
+                        height: 1.5,
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
-          
+
           const SizedBox(height: IOSTheme.spacing4),
-          
+
           // Description card
           PremiumCard(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
+                const Icon(
                   CupertinoIcons.info_circle_fill,
                   color: CupertinoColors.systemBlue,
                   size: 24,
                 ),
                 const SizedBox(width: 16),
                 Expanded(
-  child: Text(
-    'قم بمشاهدة أكبر عدد من الإعلانات لتحصل على أكبر قدر من العملات لإجتياز كل الإختبارات و ترفع حصيلتك المعرفية',
-    textDirection: TextDirection.rtl,  // ← Add this!
-    textAlign: TextAlign.right,         // ← Change from 'start' to 'right'
-    style: TextStyle(
-      fontFamily: 'Kufi',
-      fontSize: 14,
-      fontWeight: FontWeight.w500,
-      color: isDark 
-        ? IOSTheme.darkTextSecondary 
-        : IOSTheme.lightTextSecondary,
-      height: 1.6,
-    ),
-  ),
-),
+                  child: Text(
+                    'قم بمشاهدة أكبر عدد من الإعلانات لتحصل على أكبر قدر من العملات لإجتياز كل الإختبارات و ترفع حصيلتك المعرفية',
+                    textDirection: TextDirection.rtl, // ← Add this!
+                    textAlign:
+                        TextAlign.right, // ← Change from 'start' to 'right'
+                    style: TextStyle(
+                      fontFamily: 'Kufi',
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: isDark
+                          ? IOSTheme.darkTextSecondary
+                          : IOSTheme.lightTextSecondary,
+                      height: 1.6,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),

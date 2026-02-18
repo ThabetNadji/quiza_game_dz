@@ -102,12 +102,12 @@ class StatisticTrim1 extends StatelessWidget {
             FutureBuilder(
               future: _quizService.getExamNumberOfTrim(
                 userGlobal.getUserInfo().getUserID(),
-                'first_trim',
+                'trim1', // Changed from 'first_trim'
               ),
               builder: (context, snapshot) {
                 if (snapshot.hasData && snapshot.data.toString() != '-1') {
                   return FutureBuilder(
-                    future: _quizService.getNumberOfExamsInTrim('first_trim'),
+                    future: _quizService.getNumberOfExamsInTrim('trim1'), // Changed from 'first_trim'
                     builder: (context, totalSnapshot) {
                       if (totalSnapshot.hasData && totalSnapshot.data.toString() != '-1') {
                         return Container(
@@ -144,12 +144,12 @@ class StatisticTrim1 extends StatelessWidget {
     return FutureBuilder(
       future: _quizService.getScoreOfTrim(
         userGlobal.getUserInfo().getUserID(),
-        'first_trim',
+        'trim1', // Changed from 'first_trim'
       ),
       builder: (context, scoreSnapshot) {
         if (scoreSnapshot.hasData && scoreSnapshot.data.toString() != '-1') {
           return FutureBuilder(
-            future: _quizService.getNumberOfExamsInTrim('first_trim'),
+            future: _quizService.getNumberOfExamsInTrim('trim1'), // Changed from 'first_trim'
             builder: (context, totalSnapshot) {
               if (totalSnapshot.hasData && totalSnapshot.data.toString() != '-1') {
                 int totalExams = int.parse(totalSnapshot.data.toString());

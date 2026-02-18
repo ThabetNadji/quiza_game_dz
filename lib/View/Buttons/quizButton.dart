@@ -5,7 +5,6 @@ import 'package:quiz_game_dz/View/Quiz/quizTrimester.dart';
 import 'package:quiz_game_dz/design_system/premium_card.dart';
 import 'package:quiz_game_dz/design_system/ios_theme.dart';
 
-// ignore: camel_case_types
 class QuizButton extends StatelessWidget {
   final String courseName;
   final String trim;
@@ -29,34 +28,97 @@ class QuizButton extends StatelessWidget {
             2;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 2), // less vertical space
       child: SizedBox(
         width: cardWidth,
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(18), // slightly smaller radius
           child: Stack(
             children: [
-              /// 🌫 Glass background
+              // 🌫 Glass blur background
               BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10), // less blur
                 child: Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.symmetric(
+                      vertical: 8, horizontal: 10), // smaller padding
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(20),
+                    color: Colors.white.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(18),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.12),
-                        blurRadius: 12,
-                        offset: const Offset(0, 6),
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
                       ),
                     ],
                   ),
-                  child: _buildContent(context),
+                  child: PremiumCard(
+                    padding: const EdgeInsets.all(8.0),
+                    backgroundColor: Colors.transparent,
+                    onPressed: () {
+                      // Original navigation logic
+                      if (trim == "trims" || trim.isEmpty) {
+                        showCupertinoDialog(
+                          context: context,
+                          builder: (context) => CupertinoAlertDialog(
+                            title: const Text(
+                              'تنبيه',
+                              style: TextStyle(fontFamily: 'Kufi', fontSize: 14),
+                            ),
+                            content: const Text(
+                              'لم تقم بإختيار الفصل الدراسي',
+                              style: TextStyle(fontFamily: 'Kufi', fontSize: 13),
+                            ),
+                            actions: [
+                              CupertinoDialogAction(
+                                isDefaultAction: true,
+                                onPressed: () => Navigator.pop(context),
+                                child: const Text(
+                                  'حسناً',
+                                  style: TextStyle(fontFamily: 'Kufi', fontSize: 14),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      } else {
+                        _navigateToQuiz(context);
+                      }
+                    },
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8), // smaller icon container
+                          decoration: BoxDecoration(
+                            color: color.withOpacity(0.12),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            icon,
+                            size: 24, // smaller icon
+                            color: color,
+                          ),
+                        ),
+                        const SizedBox(width: IOSTheme.spacing3), // smaller spacing
+                        Expanded(
+                          child: Text(
+                            courseName,
+                            textAlign: TextAlign.start,
+                            style: IOSTheme.headline.copyWith(
+                              fontFamily: 'Kufi',
+                              fontSize: 13, // smaller font
+                              fontWeight: FontWeight.w600,
+                              color: CupertinoColors.white,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
 
-              /// Asymmetric glass border highlight (top-right & bottom-left)
+              // Asymmetric corner highlight
               Positioned.fill(
                 child: IgnorePointer(
                   child: CustomPaint(
@@ -71,41 +133,7 @@ class QuizButton extends StatelessWidget {
     );
   }
 
-  Widget _buildContent(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: color.withOpacity(0.12),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Icon(
-            icon,
-            size: 28,
-            color: color,
-          ),
-        ),
-        const SizedBox(width: IOSTheme.spacing4),
-        Expanded(
-          child: Text(
-            courseName,
-            textAlign: TextAlign.start,
-            style: IOSTheme.headline.copyWith(
-              fontFamily: 'Kufi',
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: CupertinoColors.white,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
   void _navigateToQuiz(BuildContext context) {
-    if (trim == "trims" || trim.isEmpty) return;
-
     Navigator.push(
       context,
       CupertinoPageRoute(
@@ -118,11 +146,11 @@ class QuizButton extends StatelessWidget {
   }
 }
 
-/// Painter for asymmetric diagonal glass border (like CourseContentButton)
+/// Painter for asymmetric diagonal glass border (top-right & bottom-left)
 class _AsymmetricGlassBorderPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final radius = 20.0;
+    final radius = 18.0;
     final rrect = RRect.fromRectAndRadius(
       Offset.zero & size,
       Radius.circular(radius),
@@ -130,17 +158,16 @@ class _AsymmetricGlassBorderPainter extends CustomPainter {
 
     final paint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2;
+      ..strokeWidth = 1.5; // slightly thinner border
 
-    // Gradient highlights only on top-right & bottom-left
     paint.shader = LinearGradient(
       begin: Alignment.topRight,
       end: Alignment.bottomLeft,
       colors: [
         Colors.white.withOpacity(0.0), // top-left
-        Colors.white.withOpacity(0.4), // top-right
+        Colors.white.withOpacity(0.35), // top-right
         Colors.white.withOpacity(0.0), // bottom-right
-        Colors.white.withOpacity(0.4), // bottom-left
+        Colors.white.withOpacity(0.35), // bottom-left
       ],
       stops: const [0.0, 0.25, 0.75, 1.0],
     ).createShader(Offset.zero & size);

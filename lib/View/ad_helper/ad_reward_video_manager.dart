@@ -61,7 +61,7 @@ class ad_reward_video_manager {
           onUserEarnedReward: (AdWithoutView ad, RewardItem reward) {
         print("${reward.amount} ${reward.type}");
         Fluttertoast.showToast(
-          msg: " أحسنت، تم إضافة 4 عملات جديدة الى حسابك  ",
+          msg: " أحسنت، تم إضافة 12 عملات جديدة الى حسابك  ",
           textColor: Colors.white,
           toastLength: Toast.LENGTH_LONG,
           timeInSecForIosWeb: 7,
