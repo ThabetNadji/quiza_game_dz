@@ -321,120 +321,35 @@ class _QuizWidgetState extends State<QuizWidget> with SingleTickerProviderStateM
 
     showCupertinoDialog(
       context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) {
-          if (isCalling) {
-            // Start a timer to transition from calling to talking
-            Future.delayed(const Duration(seconds: 3), () {
-              if (context.mounted) {
-                setDialogState(() => isCalling = false);
-                HapticFeedback.lightImpact();
-              }
-            });
-
-            return CupertinoAlertDialog(
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                   const SizedBox(height: 20),
-                   // Pulsing avatar simulation
-                   TweenAnimationBuilder<double>(
-                     tween: Tween(begin: 1.0, end: 1.2),
-                     duration: const Duration(milliseconds: 800),
-                     curve: Curves.easeInOut,
-                     builder: (context, value, child) {
-                       return Transform.scale(
-                         scale: value,
-                         child: Container(
-                           width: 80,
-                           height: 80,
-                           decoration: BoxDecoration(
-                             shape: BoxShape.circle,
-                             color: CupertinoColors.activeGreen.withOpacity(0.2),
-                             border: Border.all(color: CupertinoColors.activeGreen, width: 2),
-                           ),
-                           child: const Icon(CupertinoIcons.person_fill, size: 40, color: Colors.white70),
-                         ),
-                       );
-                     },
-                     onEnd: () {
-                       // This recreates the pulse
-                       // Actually TweenAnimationBuilder doesn't loop easily without a key change
-                     },
-                     // Use a key to force rebuild and loop
-                     key: UniqueKey(),
-                   ),
-                   const SizedBox(height: 30),
-                   const Text(
-                     'جاري الإتصال...',
-                     style: TextStyle(fontFamily: 'Kufi', fontSize: 18, fontWeight: FontWeight.bold),
-                     textDirection: TextDirection.rtl,
-                   ),
-                   const SizedBox(height: 10),
-                   const Text(
-                     'يرجى الانتظار قليلاً',
-                     style: TextStyle(fontFamily: 'Kufi', fontSize: 14, color: Colors.white54),
-                     textDirection: TextDirection.rtl,
-                   ),
-                   const SizedBox(height: 10),
-                ],
-              ),
-            );
-          }
-
-          return CupertinoAlertDialog(
-            title: Center(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: const [
-                  Text('الاتصال بصديق', style: TextStyle(fontFamily: 'Kufi')),
-                  SizedBox(width: 8),
-                  Icon(CupertinoIcons.phone_fill, color: Colors.green),
-                ],
-              ),
-            ),
-            content: Padding(
-              padding: const EdgeInsets.only(top: 15),
-              child: Text(
-                'أهلاً! أنا متأكد بنسبة $confidence% أن الإجابة الصحيحة هي:\n\n'
-                '(${labels[index]}) $answerText',
-                style: const TextStyle(fontFamily: 'Kufi', fontSize: 16),
-                textAlign: TextAlign.right,
-                textDirection: TextDirection.rtl,
-              ),
-            ),
-            actions: [
-              CupertinoDialogAction(
-                child: const Text('شكراً يا صديقي', style: TextStyle(fontFamily: 'Kufi')),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ],
-          );
-        },
+      builder: (context) => _PhoneCallDialogContent(
+        confidence: confidence,
+        answerLabel: labels[index],
+        answerText: answerText,
       ),
     );
   }
+  
+
 
   void _showCoinWarning() {
     showCupertinoDialog(
       context: context,
       builder: (context) => CupertinoAlertDialog(
-        title: const Text('عذراً', style: TextStyle(fontFamily: 'Kufi')),
+        title: const Text('????', style: TextStyle(fontFamily: 'Kufi')),
         content: const Text(
-          'ليس لديك رصيد كافٍ من العملات. تحتاج إلى 10 عملات على الأقل لاستخدام هذه المساعدة.',
+          '??? ???? ???? ??? ?? ???????. ????? ??? 10 ????? ??? ????? ???????? ??? ????????.',
           style: TextStyle(fontFamily: 'Kufi'),
         ),
         actions: [
           CupertinoDialogAction(
             isDefaultAction: true,
             onPressed: () => Navigator.pop(context),
-            child: const Text('حسناً', style: TextStyle(fontFamily: 'Kufi')),
+            child: const Text('????', style: TextStyle(fontFamily: 'Kufi')),
           ),
         ],
       ),
     );
   }
-
   void _showErrorDialog(String message) {
     showCupertinoDialog(
       context: context,
@@ -809,6 +724,134 @@ class _QuizWidgetState extends State<QuizWidget> with SingleTickerProviderStateM
           ),
         ),
       ),
+    );
+  }
+}
+
+class _PhoneCallDialogContent extends StatefulWidget {
+  final int confidence;
+  final String answerLabel;
+  final String answerText;
+  const _PhoneCallDialogContent({
+    Key? key,
+    required this.confidence,
+    required this.answerLabel,
+    required this.answerText,
+  }) : super(key: key);
+  @override
+  __PhoneCallDialogContentState createState() => __PhoneCallDialogContentState();
+}
+class __PhoneCallDialogContentState extends State<_PhoneCallDialogContent> {
+  bool isCalling = true;
+  Timer? _ringTimer;
+  @override
+  void initState() {
+    super.initState();
+    // Start "Ringing" effects
+    _ringTimer = Timer.periodic(const Duration(milliseconds: 1000), (timer) {
+      if (isCalling) {
+        SystemSound.play(SystemSoundType.click);
+        HapticFeedback.vibrate(); // Much more noticeable than selectionClick
+      } else {
+        timer.cancel();
+      }
+    });
+    // Auto-transition after 3.5 seconds
+    Future.delayed(const Duration(milliseconds: 3500), () {
+      if (mounted) {
+        setState(() {
+          isCalling = false;
+        });
+        _ringTimer?.cancel();
+        HapticFeedback.lightImpact();
+      }
+    });
+  }
+  @override
+  void dispose() {
+    _ringTimer?.cancel();
+    super.dispose();
+  }
+  @override
+  Widget build(BuildContext context) {
+    if (isCalling) {
+      return CupertinoAlertDialog(
+        content: SizedBox(
+          width: 340, // Expanded width
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 20),
+              // Pulsing avatar
+              TweenAnimationBuilder<double>(
+                key: UniqueKey(),
+                tween: Tween(begin: 1.0, end: 1.2),
+                duration: const Duration(milliseconds: 800),
+                builder: (context, value, child) {
+                  return Transform.scale(
+                    scale: value,
+                    child: Container(
+                      width: 90,
+                      height: 90,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: CupertinoColors.activeGreen.withOpacity(0.2),
+                        border: Border.all(color: CupertinoColors.activeGreen, width: 2),
+                      ),
+                      child: const Icon(CupertinoIcons.person_fill, size: 45, color: Colors.white70),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 35),
+              const Text(
+                'الإتصال بصديق',
+                style: TextStyle(fontFamily: 'Kufi', fontSize: 20, fontWeight: FontWeight.bold),
+                textAlign: TextAlign.center,
+                textDirection: TextDirection.rtl,
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'جاري الإتصال...',
+                style: TextStyle(fontFamily: 'Kufi', fontSize: 15, color: Colors.white54),
+                textAlign: TextAlign.center,
+                textDirection: TextDirection.rtl,
+              ),
+              const SizedBox(height: 15),
+            ],
+          ),
+        ),
+      );
+    }
+    return CupertinoAlertDialog(
+      title: Center(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: const [
+            Text('الإتصال بصديق', style: TextStyle(fontFamily: 'Kufi')),
+            SizedBox(width: 8),
+            Icon(CupertinoIcons.phone_fill, color: Colors.green),
+          ],
+        ),
+      ),
+      content: Padding(
+        padding: const EdgeInsets.only(top: 15),
+        child: Text(
+            'أهلاً! أنا متأكد بنسبة ${widget.confidence}% أن الإجابة الصحيحة هي:\n\n'
+            '(${widget.answerLabel}) ${widget.answerText}',
+            style: const TextStyle(fontFamily: 'Kufi'),
+            textDirection: TextDirection.rtl,
+          ),
+      ),
+      actions: [
+        CupertinoDialogAction(
+          child: const Text(
+                'شكراً يا صديقي',
+                style: TextStyle(fontFamily: 'Kufi'),
+              ),
+          onPressed: () => Navigator.pop(context),
+        ),
+      ],
     );
   }
 }
