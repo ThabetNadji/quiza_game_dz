@@ -21,10 +21,12 @@ class QuizButton extends StatelessWidget {
     // Width = (Screen - 32 - 12) / 2
     final double cardWidth = (MediaQuery.of(context).size.width - (IOSTheme.spacing4 * 2) - IOSTheme.spacing3) / 2;
 
-    return SizedBox(
-      width: cardWidth,
-      child: PremiumCard(
-        padding: const EdgeInsets.all(IOSTheme.spacing4),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: SizedBox(
+        width: cardWidth,
+        child: PremiumCard(
+        padding: const EdgeInsets.all(12.0),
         onPressed: () {
           if (trim == "trims" || trim.isEmpty) {
              showCupertinoDialog(
@@ -45,37 +47,39 @@ class QuizButton extends StatelessWidget {
             _navigateToQuiz(context);
           }
         },
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+        child: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: color.withOpacity(0.1),
-                shape: BoxShape.circle,
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
                 icon,
-                size: 32,
+                size: 28,
                 color: color,
               ),
             ),
-            const SizedBox(height: IOSTheme.spacing4),
-            Text(
-              courseName,
-              textAlign: TextAlign.center,
-              style: IOSTheme.headline.copyWith(
-                fontFamily: 'Kufi',
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-                color: CupertinoColors.white,
+            const SizedBox(width: IOSTheme.spacing4),
+            Expanded(
+              child: Text(
+                courseName,
+                textAlign: TextAlign.start,
+                style: IOSTheme.headline.copyWith(
+                  fontFamily: 'Kufi',
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: CupertinoColors.white,
+                ),
               ),
             ),
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   void _navigateToQuiz(BuildContext context) {
     Navigator.push(

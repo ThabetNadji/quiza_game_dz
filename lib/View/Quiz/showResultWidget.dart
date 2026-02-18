@@ -30,6 +30,7 @@ class _ShowResultWidgetState extends State<ShowResultWidget> {
   final coinsController _coinsController = Get.put(coinsController());
   final quizServices _quizService = quizServices();
   final courseNameConvertisor _converter = courseNameConvertisor();
+  bool _hasProcessed = false;
 
   @override
   void initState() {
@@ -39,12 +40,18 @@ class _ShowResultWidgetState extends State<ShowResultWidget> {
   }
 
   void _processResults() async {
+    if (_hasProcessed) return;
+    _hasProcessed = true;
+
     // 1. Update Score and Save Exam
-    int scoreGlobal = widget.scoreExam + userGlobal.getUserInfo().getScore();
+    int currentUserScore = userGlobal.getUserInfo().getScore();
+    if (currentUserScore < 0) currentUserScore = 0; // fallback for uninitialized
+
+    int scoreGlobal = widget.scoreExam + currentUserScore;
     userGlobal.getUserInfo().setScore(scoreGlobal);
     
-    // Update score in backend
-    _quizService.updateScore(userGlobal.getUserInfo().getUserID(), scoreGlobal);
+    // Update score in backend - SEND SESSION SCORE (delta)
+    await _quizService.updateScore(userGlobal.getUserInfo().getUserID(), widget.scoreExam);
 
     // Save exam record
     String? seasonValue = await _quizService.getSeason();
@@ -56,15 +63,15 @@ class _ShowResultWidgetState extends State<ShowResultWidget> {
       String examNum = userGlobal.getExamNum();
       String examSchema = '$formattedSeason.$courseName.$trim.$examNum';
       
-      _quizService.saveExam(userGlobal.getUserInfo().getUserID(), examSchema, widget.scoreExam);
+      await _quizService.saveExam(userGlobal.getUserInfo().getUserID(), examSchema, widget.scoreExam);
     }
 
-    // 2. Adjust Coins
-    _quizService.setUserCoins(userGlobal.getUserInfo().getUserID(), -6);
+    // 2. Sync Final Coin Entry - SEND DELTA (-6 exit cost)
+    // The backend is additive, so -6 deducts from the balance.
+    await _quizService.setUserCoins(userGlobal.getUserInfo().getUserID(), -6);
   }
 
   bool myInterceptor(bool stopDefaultButtonEvent, RouteInfo info) {
-    _coinsController.incrementCoins(-6);
     Navigator.pop(context);
     return true;
   }
@@ -138,7 +145,6 @@ class _ShowResultWidgetState extends State<ShowResultWidget> {
       leading: IconButton(
         icon: const Icon(CupertinoIcons.chevron_back, color: Colors.white),
         onPressed: () {
-          _coinsController.incrementCoins(-6);
           Navigator.pop(context);
         },
       ),

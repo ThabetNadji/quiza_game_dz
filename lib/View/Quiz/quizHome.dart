@@ -43,10 +43,21 @@ class _quizHomeState extends State<quizHome> {
     if (_coinsController.initCoinsState) {
       _quizService
           .getUserCoins(userGlobal.getUserInfo().getUserID())
-          .then((value) => setState(() {
-                _coinsController.incrementCoins(value);
-                _coinsController.initCoinsChanger(false);
-              }));
+          .then((value) {
+            int coinsVal = 0;
+            if (value is int) {
+              coinsVal = value;
+            } else if (value is Map && value.containsKey('coins')) {
+              coinsVal = int.parse(value['coins'].toString());
+            } else if (value is String) {
+              coinsVal = int.tryParse(value) ?? 0;
+            }
+
+            setState(() {
+              _coinsController.coins.value = coinsVal;
+              _coinsController.initCoinsChanger(false);
+            });
+          });
     }
     super.initState();
   }

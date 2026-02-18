@@ -16,9 +16,15 @@ late bool isLoginWithFacebook = false;
 late AccessToken _accessToken;
 final player = AudioPlayer();
 bool isMuted = false;
+bool hasUsed5050 = false;
+bool hasUsedAudience = false;
+bool hasUsedPhone = false;
 
 void initAudio() {
   player.setReleaseMode(ReleaseMode.loop);
+  hasUsed5050 = false;
+  hasUsedAudience = false;
+  hasUsedPhone = false;
 }
 
 void playAudio() {

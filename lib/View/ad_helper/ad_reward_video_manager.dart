@@ -68,11 +68,15 @@ class ad_reward_video_manager {
           gravity: ToastGravity.CENTER,
           backgroundColor: const Color.fromARGB(255, 55, 136, 80),
         );
-        // call setUserCoins() <-----
+        // Update local controller first
+        int rewardAmount = reward.amount.toInt();
+        _coinsController.incrementCoins(rewardAmount);
+        
+        // Sync the DELTA to the server (backend is additive)
         _quizService.setUserCoins(
-            userGlobal.getUserInfo().userID.toString(), reward.amount.toInt());
-        // update the UI (add new coins)
-        _coinsController.incrementCoins(reward.amount.toInt());
+            userGlobal.getUserInfo().userID.toString(), 
+            rewardAmount
+        );
       });
     } else {
       Fluttertoast.showToast(

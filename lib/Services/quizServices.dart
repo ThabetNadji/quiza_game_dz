@@ -101,26 +101,40 @@ class quizServices {
     return us;
   }
 
-  addNewUser(String userID, String userName) {
+  Future<void> addNewUser(String userID, String userName) async {
     String saveUser = 'addUser/';
     String addUser = '$publicUrl$saveUser$userID$dash$userName';
     final Uri urlGetQuestionUrl = Uri.parse(addUser);
-    http.post(urlGetQuestionUrl);
+    try {
+      await http.get(urlGetQuestionUrl);
+    } catch (e) {
+      print("Add user error: $e");
+    }
   }
 
-  updateScore(String userID, int score) {
+  Future<void> updateScore(String userID, int score) async {
     String _updateScore = 'upDateScore/';
     String upDateScoreUrl = '$publicUrl$_updateScore$userID$dash$score';
     final Uri urlUpDateScoreUrl = Uri.parse(upDateScoreUrl);
-    http.post(urlUpDateScoreUrl);
+    try {
+      await http.get(urlUpDateScoreUrl);
+    } catch (e) {
+      print("Update score error: $e");
+    }
   }
 
-  saveExam(String userID, String examSchema, int score) {
-    String saveExam = 'saveExam/';
-    String saveExamUr = '$publicUrl$saveExam$userID$dash$examSchema$dash$score';
+  Future<void> saveExam(String userID, String examSchema, int score) async {
+    String saveExamPrefix = 'saveExam/';
+    // Backend expects path segments, not dots
+    String formattedSchema = examSchema.replaceAll('.', '/');
+    String saveExamUr = '$publicUrl$saveExamPrefix$userID$dash$formattedSchema$dash$score';
+    
     final Uri urlSaveExamUr = Uri.parse(saveExamUr);
-    http.post(urlSaveExamUr);
-    String newUrl = saveExamUr.replaceAll('.', '/');
+    try {
+      await http.get(urlSaveExamUr);
+    } catch (e) {
+      print("Save exam error: $e");
+    }
   }
 
   Future getSeason() async {

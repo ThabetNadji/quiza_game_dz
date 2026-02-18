@@ -41,11 +41,11 @@ class users {
   }
 
   int getCoins() {
-    return score;
+    return coins;
   }
 
   void setCoins(int c) {
-    this.score = c;
+    this.coins = c;
   }
 
   setUser(Map<String, dynamic> json) {

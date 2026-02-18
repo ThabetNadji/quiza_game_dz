@@ -54,7 +54,17 @@ class LetsGoButton extends StatelessWidget {
               userGlobal.setTrimester(trim);
               userGlobal.setExamNum(examNum);
 
-              int coins_ = int.parse(snapshot.data.toString());
+              // Robust parsing of coin balance
+              int coins_ = 0;
+              var data = snapshot.data;
+              if (data is int) {
+                coins_ = data;
+              } else if (data is Map && data.containsKey('coins')) {
+                coins_ = int.parse(data['coins'].toString());
+              } else if (data is String) {
+                coins_ = int.tryParse(data) ?? 0;
+              }
+              
               if (coins_ >= 10) {
                 Navigator.pushReplacement(
                   context,
