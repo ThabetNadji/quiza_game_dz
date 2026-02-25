@@ -97,10 +97,8 @@ class LetsGoButton extends StatelessWidget {
       ),
       builder: ((context, snapshot) {
         if (snapshot.hasData) {
-          return CupertinoButton.filled(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-            borderRadius: BorderRadius.circular(IOSTheme.buttonRadius),
-            onPressed: () {
+          return GestureDetector(
+            onTap: () {
               userGlobal.setExamName(courseName);
               userGlobal.setTrimester(trim);
               userGlobal.setExamNum(examNum);
@@ -161,13 +159,31 @@ class LetsGoButton extends StatelessWidget {
                 showAlertDialog(context);
               }
             },
-            child: const Text(
-              'إبدأ الإختبار',
-              style: TextStyle(
-                fontFamily: 'Kufi',
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-                color: CupertinoColors.white,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF43E97B), Color(0xFF1B7A3E)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF43E97B).withOpacity(0.35),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: const Text(
+                'إبدأ الإختبار',
+                style: TextStyle(
+                  fontFamily: 'Kufi',
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                  color: Colors.white,
+                ),
               ),
             ),
           );

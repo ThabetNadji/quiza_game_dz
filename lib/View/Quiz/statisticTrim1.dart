@@ -102,13 +102,19 @@ class StatisticTrim1 extends StatelessWidget {
             FutureBuilder(
               future: _quizService.getExamNumberOfTrim(
                 userGlobal.getUserInfo().getUserID(),
-                'trim1', // Changed from 'first_trim'
+                'first_trim',
               ),
               builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return _buildLoadingBadge();
+                }
                 if (snapshot.hasData && snapshot.data.toString() != '-1') {
                   return FutureBuilder(
-                    future: _quizService.getNumberOfExamsInTrim('trim1'), // Changed from 'first_trim'
+                    future: _quizService.getNumberOfExamsInTrim('first_trim'),
                     builder: (context, totalSnapshot) {
+                      if (totalSnapshot.connectionState == ConnectionState.waiting) {
+                        return _buildLoadingBadge();
+                      }
                       if (totalSnapshot.hasData && totalSnapshot.data.toString() != '-1') {
                         return Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -127,11 +133,11 @@ class StatisticTrim1 extends StatelessWidget {
                           ),
                         );
                       }
-                      return _buildLoadingBadge();
+                      return _buildEmptyBadge();
                     },
                   );
                 }
-                return _buildLoadingBadge();
+                return _buildEmptyBadge();
               },
             ),
           ],
@@ -144,17 +150,23 @@ class StatisticTrim1 extends StatelessWidget {
     return FutureBuilder(
       future: _quizService.getScoreOfTrim(
         userGlobal.getUserInfo().getUserID(),
-        'trim1', // Changed from 'first_trim'
+        'first_trim',
       ),
       builder: (context, scoreSnapshot) {
+        if (scoreSnapshot.connectionState == ConnectionState.waiting) {
+          return _buildLoadingCircle();
+        }
         if (scoreSnapshot.hasData && scoreSnapshot.data.toString() != '-1') {
           return FutureBuilder(
-            future: _quizService.getNumberOfExamsInTrim('trim1'), // Changed from 'first_trim'
+            future: _quizService.getNumberOfExamsInTrim('first_trim'),
             builder: (context, totalSnapshot) {
+              if (totalSnapshot.connectionState == ConnectionState.waiting) {
+                return _buildLoadingCircle();
+              }
               if (totalSnapshot.hasData && totalSnapshot.data.toString() != '-1') {
                 int totalExams = int.parse(totalSnapshot.data.toString());
                 int maxScore = totalExams * 20;
-                double percentage = (scoreSnapshot.data / maxScore) * 100;
+                double percentage = maxScore > 0 ? (scoreSnapshot.data / maxScore) * 100 : 0;
                 
                 return Column(
                   children: [
@@ -235,11 +247,11 @@ class StatisticTrim1 extends StatelessWidget {
                   ],
                 );
               }
-              return _buildLoadingCircle();
+              return _buildEmptyCircle(isDark);
             },
           );
         }
-        return _buildLoadingCircle();
+        return _buildEmptyCircle(isDark);
       },
     );
   }
@@ -255,11 +267,45 @@ class StatisticTrim1 extends StatelessWidget {
     );
   }
 
+  Widget _buildEmptyBadge() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: CupertinoColors.systemGrey.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        '0 / -',
+        style: TextStyle(
+          fontSize: 14,
+          color: CupertinoColors.systemGrey,
+          fontFamily: 'Kufi',
+        ),
+      ),
+    );
+  }
+
   Widget _buildLoadingCircle() {
     return const SizedBox(
       height: 160,
       child: Center(
         child: CupertinoActivityIndicator(radius: 16),
+      ),
+    );
+  }
+
+  Widget _buildEmptyCircle(bool isDark) {
+    return SizedBox(
+      height: 160,
+      child: Center(
+        child: Text(
+          'لم تُجرِ أي إختبار بعد',
+          style: TextStyle(
+            fontFamily: 'Kufi',
+            fontSize: 14,
+            color: isDark ? IOSTheme.darkTextSecondary : IOSTheme.lightTextSecondary,
+          ),
+        ),
       ),
     );
   }

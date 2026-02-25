@@ -20,7 +20,7 @@ class RoleText extends StatelessWidget {
         _buildRuleItem(context, '3- من بين الأربعة أجوبة المقترحة لكل سؤال, توجد إجابة واحدة فقط صحيحة', primaryColor),
         _buildRuleItem(context, '4- کل إجابة صحيحة تحسب 2+ نقطة', CupertinoColors.systemGreen),
         _buildRuleItem(context, '5- کل اجابة خاطئة تحتسب 0 نقطة', CupertinoColors.systemRed),
-        _buildRuleItem(context, '6- إذا كنت غير متؤكد من الإجابة الصحيحة فلا تقم بالإجابة على السؤال و إنتقل الى السؤال الموالي مباشرة', CupertinoColors.systemOrange),
+        /* _buildRuleItem(context, '6- إذا كنت غير متؤكد من الإجابة الصحيحة فلا تقم بالإجابة على السؤال و إنتقل الى السؤال الموالي مباشرة', CupertinoColors.systemOrange), */
         _buildRuleItem(context, '7- إذا قمت بالإجابة على سؤال ما و إنتقلت الى السؤال الموالي فلا يمكنك العودة الى السؤال السابق', primaryColor),
         /* const SizedBox(height: 12),
         Center(

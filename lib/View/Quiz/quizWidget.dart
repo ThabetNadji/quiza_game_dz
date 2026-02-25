@@ -10,6 +10,7 @@ import 'package:quiz_game_dz/View/Quiz/resultWidget.dart';
 import 'package:quiz_game_dz/View/Quiz/showResultWidget.dart';
 import 'package:quiz_game_dz/design_system/ios_theme.dart';
 import 'package:quiz_game_dz/Services/quizServices.dart';
+import 'package:quiz_game_dz/Services/courseNameConvertisor.dart';
 import 'package:quiz_game_dz/View/ad_helper/coinsController.dart';
 import 'package:get/get.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -373,11 +374,17 @@ class _QuizWidgetState extends State<QuizWidget> with SingleTickerProviderStateM
     // ✅ Save exam results to backend for statistics
     final String uID = userGlobal.getUserInfo().getUserID();
     if (uID != '/' && uID.isNotEmpty) {
-      // Construct exam schema: courseName.trim.examNum
-      String examSchema = '${userGlobal.getExamName()}.${userGlobal.getTrimester()}.${userGlobal.getExamNum()}';
+      // Construct exam schema in the same format as trimesterWidget / backend expects:
+      // season.courseKey.trimKey.examNum  e.g. "2021-2022.arab.first_trim.1"
+      const String season = '2021-2022';
+      final courseNameConvertisor _converter = courseNameConvertisor();
+      final String cCourseName = _converter.convCourseName(userGlobal.getExamName());
+      final String cTrim = _converter.convTrim(userGlobal.getTrimester());
+      final String examSchema = '$season.$cCourseName.$cTrim.${userGlobal.getExamNum()}';
+      print('saveExam schema: $examSchema');
       bool saved = await _quizService.saveExam(uID, examSchema, widget.userDet.getScore());
       if (!saved) {
-        _showErrorDialog('Failed to save exam results. Please try again.');
+        _showErrorDialog('فشل حفظ نتائج الإختبار. يرجى المحاولة مجدداً.');
         return; // Don't proceed if save failed
       }
     }
