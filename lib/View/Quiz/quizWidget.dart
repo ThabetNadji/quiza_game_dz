@@ -367,7 +367,7 @@ class _QuizWidgetState extends State<QuizWidget> with SingleTickerProviderStateM
     );
   }
 
-  void _showResults() {
+  void _showResults() async {
     userGlobal.pauseAudio();
     
     // ✅ Save exam results to backend for statistics
@@ -375,14 +375,17 @@ class _QuizWidgetState extends State<QuizWidget> with SingleTickerProviderStateM
     if (uID != '/' && uID.isNotEmpty) {
       // Construct exam schema: courseName.trim.examNum
       String examSchema = '${userGlobal.getExamName()}.${userGlobal.getTrimester()}.${userGlobal.getExamNum()}';
-      _quizService.saveExam(uID, examSchema, widget.userDet.getScore());
+      bool saved = await _quizService.saveExam(uID, examSchema, widget.userDet.getScore());
+      if (!saved) {
+        _showErrorDialog('Failed to save exam results. Please try again.');
+        return; // Don't proceed if save failed
+      }
     }
     
     // Deduct 4 coins when ending the game (finished all questions)
     _coinsController.incrementCoins(-4);
-    final String uID = userGlobal.getUserInfo().getUserID();
     if (uID != '/' && uID.isNotEmpty) {
-      _quizService.setUserCoins(uID, -4);
+      await _quizService.setUserCoins(uID, -4);
     }
 
     List<resultWidget> showResultList = userGlobal.getUserInwserList().map((ans) {

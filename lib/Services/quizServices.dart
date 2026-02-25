@@ -123,17 +123,24 @@ class quizServices {
     }
   }
 
-  Future<void> saveExam(String userID, String examSchema, int score) async {
+  Future<bool> saveExam(String userID, String examSchema, int score) async {
     String saveExamPrefix = 'saveExam/';
-    // Backend expects path segments, not dots
-    String formattedSchema = examSchema.replaceAll('.', '/');
-    String saveExamUr = '$publicUrl$saveExamPrefix$userID$dash$formattedSchema$dash$score';
+    String saveExamUr = '$publicUrl$saveExamPrefix$userID$dash$examSchema$dash$score';
+    print("saveExamURL: $saveExamUr");
     
     final Uri urlSaveExamUr = Uri.parse(saveExamUr);
     try {
-      await http.get(urlSaveExamUr);
+      var resp = await http.post(urlSaveExamUr);
+      if (resp.statusCode == 200) {
+        print('exam saved successfully');
+        return true;
+      } else {
+        print('Failed to save exam. Status code: ${resp.statusCode}');
+        return false;
+      }
     } catch (e) {
       print("Save exam error: $e");
+      return false;
     }
   }
 
