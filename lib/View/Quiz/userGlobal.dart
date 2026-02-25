@@ -11,6 +11,7 @@ late users userInfo = new users();
 late String examName;
 late String trimester;
 late String examNum;
+int attemptNum = 1;
 late bool? isLoginWithGoogle = false;
 late bool isLoginWithFacebook = false;
 late AccessToken _accessToken;
@@ -103,6 +104,15 @@ getExamNum() {
 
 setExamNum(String _num) {
   examNum = _num;
+}
+
+// attemptNum
+getAttemptNum() {
+  return attemptNum;
+}
+
+setAttemptNum(int num) {
+  attemptNum = num;
 }
 
 // userAnwser

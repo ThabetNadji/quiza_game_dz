@@ -14,11 +14,13 @@ class LetsGoButton extends StatelessWidget {
   final String courseName;
   final String trim;
   final String examNum;
+  final int attemptNum;
 
   LetsGoButton({
     required this.courseName,
     required this.trim,
     required this.examNum,
+    required this.attemptNum,
     super.key,
   });
 
@@ -102,6 +104,7 @@ class LetsGoButton extends StatelessWidget {
               userGlobal.setExamName(courseName);
               userGlobal.setTrimester(trim);
               userGlobal.setExamNum(examNum);
+              userGlobal.setAttemptNum(attemptNum);
 
               // Robust parsing of coin balance
               int coins_ = 0;

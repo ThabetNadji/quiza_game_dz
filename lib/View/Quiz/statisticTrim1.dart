@@ -16,23 +16,47 @@ class StatisticTrim1 extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
     
-    return PremiumCard(
-      child: Column(
-        children: [
-          // Header
-          _buildHeader(isDark),
-          
-          const SizedBox(height: IOSTheme.spacing4),
-          
-          // Stats Row
-          _buildStatsRow(context, isDark),
-          
-          const SizedBox(height: IOSTheme.spacing5),
-          
-          // Progress Circle
-          _buildProgressCircle(context, isDark),
-        ],
+    return FutureBuilder(
+      future: _quizService.calculateTrimMastery(
+        userGlobal.getUserInfo().getUserID(),
+        'first_trim',
       ),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return PremiumCard(
+            child: Column(
+              children: [
+                _buildHeader(isDark),
+                const SizedBox(height: 100),
+                _buildLoadingCircle(),
+                const SizedBox(height: 100),
+              ],
+            ),
+          );
+        }
+
+        if (snapshot.hasData) {
+          final data = snapshot.data as Map<String, dynamic>;
+          final double score = data['score'].toDouble();
+          final int maxScore = data['max'];
+          final int count = data['count'];
+          final double percentage = maxScore > 0 ? (score / maxScore) * 100 : 0;
+
+          return PremiumCard(
+            child: Column(
+              children: [
+                _buildHeader(isDark),
+                const SizedBox(height: IOSTheme.spacing4),
+                _buildStatsRow(isDark, count, 30), // 30 is total possible exams
+                const SizedBox(height: IOSTheme.spacing5),
+                _buildProgressCircle(isDark, score, maxScore, percentage),
+              ],
+            ),
+          );
+        }
+
+        return _buildEmptyCircle(isDark);
+      },
     );
   }
 
@@ -70,7 +94,7 @@ class StatisticTrim1 extends StatelessWidget {
     );
   }
 
-  Widget _buildStatsRow(BuildContext context, bool isDark) {
+  Widget _buildStatsRow(bool isDark, int count, int total) {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Container(
@@ -99,46 +123,21 @@ class StatisticTrim1 extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            FutureBuilder(
-              future: _quizService.getExamNumberOfTrim(
-                userGlobal.getUserInfo().getUserID(),
-                'first_trim',
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: accentColor.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(8),
               ),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return _buildLoadingBadge();
-                }
-                if (snapshot.hasData && snapshot.data.toString() != '-1') {
-                  return FutureBuilder(
-                    future: _quizService.getNumberOfExamsInTrim('first_trim'),
-                    builder: (context, totalSnapshot) {
-                      if (totalSnapshot.connectionState == ConnectionState.waiting) {
-                        return _buildLoadingBadge();
-                      }
-                      if (totalSnapshot.hasData && totalSnapshot.data.toString() != '-1') {
-                        return Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: accentColor.withOpacity(0.2),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            '${snapshot.data} / ${totalSnapshot.data}',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                              color: accentColor,
-                              fontFamily: 'Kufi',
-                            ),
-                          ),
-                        );
-                      }
-                      return _buildEmptyBadge();
-                    },
-                  );
-                }
-                return _buildEmptyBadge();
-              },
+              child: Text(
+                '$count / $total',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: accentColor,
+                  fontFamily: 'SF Pro Display',
+                ),
+              ),
             ),
           ],
         ),
@@ -146,113 +145,88 @@ class StatisticTrim1 extends StatelessWidget {
     );
   }
 
-  Widget _buildProgressCircle(BuildContext context, bool isDark) {
-    return FutureBuilder(
-      future: _quizService.getScoreOfTrim(
-        userGlobal.getUserInfo().getUserID(),
-        'first_trim',
-      ),
-      builder: (context, scoreSnapshot) {
-        if (scoreSnapshot.connectionState == ConnectionState.waiting) {
-          return _buildLoadingCircle();
-        }
-        if (scoreSnapshot.hasData && scoreSnapshot.data.toString() != '-1') {
-          return FutureBuilder(
-            future: _quizService.getNumberOfExamsInTrim('first_trim'),
-            builder: (context, totalSnapshot) {
-              if (totalSnapshot.connectionState == ConnectionState.waiting) {
-                return _buildLoadingCircle();
-              }
-              if (totalSnapshot.hasData && totalSnapshot.data.toString() != '-1') {
-                int totalExams = int.parse(totalSnapshot.data.toString());
-                int maxScore = totalExams * 20;
-                double percentage = maxScore > 0 ? (scoreSnapshot.data / maxScore) * 100 : 0;
-                
-                return Column(
-                  children: [
-                    SizedBox(
-                      width: 160,
-                      height: 160,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          // Background circle
-                          SizedBox(
-                            width: 160,
-                            height: 160,
-                            child: CircularProgressIndicator(
-                              value: 1.0,
-                              strokeWidth: 12,
-                              backgroundColor: Colors.transparent,
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                (isDark ? CupertinoColors.white : CupertinoColors.black)
-                                    .withOpacity(0.1),
-                              ),
-                            ),
-                          ),
-                          // Progress circle
-                          SizedBox(
-                            width: 160,
-                            height: 160,
-                            child: CircularProgressIndicator(
-                              value: percentage / 100,
-                              strokeWidth: 12,
-                              backgroundColor: Colors.transparent,
-                              valueColor: AlwaysStoppedAnimation<Color>(accentColor),
-                              strokeCap: StrokeCap.round,
-                            ),
-                          ),
-                          // Center text
-                          Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                '${percentage.toStringAsFixed(1)}%',
-                                style: TextStyle(
-                                  fontSize: 32,
-                                  fontWeight: FontWeight.bold,
-                                  color: accentColor,
-                                  fontFamily: 'Kufi',
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'نسبة التقدم',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: isDark 
-                                    ? IOSTheme.darkTextSecondary 
-                                    : IOSTheme.lightTextSecondary,
-                                  fontFamily: 'Kufi',
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
+  Widget _buildProgressCircle(bool isDark, double score, int maxScore, double percentage) {
+    if (score == 0 && maxScore != 0) {
+      return _buildEmptyCircle(isDark);
+    }
+
+    return Column(
+      children: [
+        SizedBox(
+          width: 160,
+          height: 160,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              // Background circle
+              SizedBox(
+                width: 160,
+                height: 160,
+                child: CircularProgressIndicator(
+                  value: 1.0,
+                  strokeWidth: 12,
+                  backgroundColor: Colors.transparent,
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    (isDark ? CupertinoColors.white : CupertinoColors.black)
+                        .withOpacity(0.1),
+                  ),
+                ),
+              ),
+              // Progress circle
+              SizedBox(
+                width: 160,
+                height: 160,
+                child: CircularProgressIndicator(
+                  value: percentage / 100,
+                  strokeWidth: 12,
+                  backgroundColor: Colors.transparent,
+                  valueColor: AlwaysStoppedAnimation<Color>(accentColor),
+                  strokeCap: StrokeCap.round,
+                ),
+              ),
+              // Center text
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '${percentage.toStringAsFixed(1)}%',
+                    style: TextStyle(
+                      fontSize: 32,
+                      fontWeight: FontWeight.bold,
+                      color: accentColor,
+                      fontFamily: 'SF Pro Display',
                     ),
-                    const SizedBox(height: 16),
-                    Text(
-                      '${scoreSnapshot.data} / $maxScore نقطة',
-                      textDirection: TextDirection.rtl,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: isDark 
-                          ? IOSTheme.darkTextSecondary 
-                          : IOSTheme.lightTextSecondary,
-                        fontFamily: 'Kufi',
-                      ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'نسبة التقدم',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: isDark 
+                        ? IOSTheme.darkTextSecondary 
+                        : IOSTheme.lightTextSecondary,
+                      fontFamily: 'Kufi',
                     ),
-                  ],
-                );
-              }
-              return _buildEmptyCircle(isDark);
-            },
-          );
-        }
-        return _buildEmptyCircle(isDark);
-      },
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          '${score.toStringAsFixed(1)} / $maxScore نقطة',
+          textDirection: TextDirection.rtl,
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: isDark 
+              ? IOSTheme.darkTextSecondary 
+              : IOSTheme.lightTextSecondary,
+            fontFamily: 'Kufi',
+          ),
+        ),
+      ],
     );
   }
 

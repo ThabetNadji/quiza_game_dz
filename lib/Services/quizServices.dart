@@ -220,4 +220,57 @@ class quizServices {
     print(jsonData);
     return jsonData;
   }
+
+  // Calculate the trimester mastery score based on the "Average of 2 Attempts" rule
+  Future<Map<String, dynamic>> calculateTrimMastery(String userID, String trim) async {
+    const String season = '2021-2022';
+    // Internal keys used by courseNameConvertisor
+    final List<String> subjects = [
+      'arab', 'math', 'science', 'islam', 'madania', 
+      'geo_hes', 'fr', 'eng', 'phy', 'info'
+    ];
+    
+    double totalTrimScore = 0;
+    int completedExamsCount = 0;
+    int totalExamsPossible = 0;
+
+    // We execute checks in parallel for better performance
+    List<Future> futures = [];
+    
+    for (String subjectKey in subjects) {
+      // most subjects have up to 3 exams
+      for (int i = 1; i <= 3; i++) {
+        String baseSchema = '$season.$subjectKey.$trim.$i';
+        futures.add(Future(() async {
+          final s1 = await examIsPassed(userID, '$baseSchema.attempt1');
+          final s2 = await examIsPassed(userID, '$baseSchema.attempt2');
+          
+          if (s1 != -1 || s2 != -1) {
+            completedExamsCount++;
+            if (s1 != -1 && s2 != -1) {
+              // Rule: Average of both attempts
+              totalTrimScore += (s1 + s2) / 2.0;
+            } else {
+              // Rule: Use the one attempt that exists
+              totalTrimScore += (s1 != -1 ? s1 : s2).toDouble();
+            }
+          }
+        }));
+      }
+    }
+
+    await Future.wait(futures);
+    
+    // We also need to know the total number of exams available to calculate max score
+    // but getNumberOfExamsInTrim('first_trim') already returns the total number of exams available
+    // for all subjects combined (usually 30).
+    final totalExamsInTrimester = await getNumberOfExamsInTrim(trim);
+    totalExamsPossible = totalExamsInTrimester * 20;
+
+    return {
+      'score': totalTrimScore,
+      'max': totalExamsPossible,
+      'count': completedExamsCount,
+    };
+  }
 }

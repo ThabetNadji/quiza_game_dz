@@ -380,7 +380,7 @@ class _QuizWidgetState extends State<QuizWidget> with SingleTickerProviderStateM
       final courseNameConvertisor _converter = courseNameConvertisor();
       final String cCourseName = _converter.convCourseName(userGlobal.getExamName());
       final String cTrim = _converter.convTrim(userGlobal.getTrimester());
-      final String examSchema = '$season.$cCourseName.$cTrim.${userGlobal.getExamNum()}';
+      final String examSchema = '$season.$cCourseName.$cTrim.${userGlobal.getExamNum()}.attempt${userGlobal.getAttemptNum()}';
       print('saveExam schema: $examSchema');
       bool saved = await _quizService.saveExam(uID, examSchema, widget.userDet.getScore());
       if (!saved) {

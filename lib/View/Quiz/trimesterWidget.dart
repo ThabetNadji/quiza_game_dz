@@ -30,9 +30,13 @@ class TrimesterWidget extends StatelessWidget {
     courseNameConvertisor convertor = courseNameConvertisor();
     String cCourseName = convertor.convCourseName(courseName);
     String cTrim = convertor.convTrim(trim);
-    String examSchema = '$season.$cCourseName.$cTrim.$examNum';
-    var examIsPassed = quizeServe.examIsPassed(
-        userGlobal.getUserInfo().getUserID(), examSchema);
+    String examSchema1 = '$season.$cCourseName.$cTrim.$examNum.attempt1';
+    String examSchema2 = '$season.$cCourseName.$cTrim.$examNum.attempt2';
+    
+    var attempt1Score = quizeServe.examIsPassed(
+        userGlobal.getUserInfo().getUserID(), examSchema1);
+    var attempt2Score = quizeServe.examIsPassed(
+        userGlobal.getUserInfo().getUserID(), examSchema2);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: IOSTheme.spacing4),
@@ -79,38 +83,61 @@ class TrimesterWidget extends StatelessWidget {
             
             // Action / Status Area
             ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 80),
+              constraints: const BoxConstraints(minWidth: 100),
               child: FutureBuilder(
-                future: examIsPassed,
-                builder: (context, snapshot) {
+                future: Future.wait([attempt1Score, attempt2Score]),
+                builder: (context, AsyncSnapshot<List<dynamic>> snapshot) {
                   if (snapshot.hasData) {
-                    if (snapshot.data != -1) {
-                      return Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          const Icon(
-                            CupertinoIcons.checkmark_circle_fill,
-                            color: CupertinoColors.systemGreen,
-                            size: 24,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            '${snapshot.data} / 20',
-                            style: const TextStyle(
-                              fontSize: 14.0,
-                              color: CupertinoColors.systemGreen,
-                              fontFamily: 'SF Pro Display',
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      );
-                    } else {
+                    final score1 = snapshot.data![0];
+                    final score2 = snapshot.data![1];
+
+                    List<Widget> children = [];
+
+                    // Show Attempt 1 score if it exists
+                    if (score1 != -1) {
+                      children.add(_buildScoreChip(score1, 1));
+                    }
+
+                    // Show Attempt 2 score if it exists
+                    if (score2 != -1) {
+                      children.add(const SizedBox(height: 6));
+                      children.add(_buildScoreChip(score2, 2));
+                    }
+
+                    // Show Button if attempts remaining
+                    if (score1 == -1) {
+                      // No attempt yet
                       return LetsGoButton(
                         courseName: courseName,
                         trim: trim,
                         examNum: examNum,
+                        attemptNum: 1,
+                      );
+                    } else if (score2 == -1) {
+                      // Only 1 attempt done
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          LetsGoButton(
+                            courseName: courseName,
+                            trim: trim,
+                            examNum: examNum,
+                            attemptNum: 2,
+                          ),
+                          const SizedBox(height: 8),
+                          _buildScoreChip(score1, 1),
+                        ],
+                      );
+                    } else {
+                      // Both attempts done
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          _buildScoreChip(score1, 1),
+                          const SizedBox(height: 6),
+                          _buildScoreChip(score2, 2),
+                        ],
                       );
                     }
                   } else {
@@ -122,6 +149,42 @@ class TrimesterWidget extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildScoreChip(dynamic score, int attempt) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'محاولة $attempt: ',
+              style: const TextStyle(
+                fontSize: 11,
+                color: CupertinoColors.systemGrey,
+                fontFamily: 'Kufi',
+              ),
+            ),
+            const Icon(
+              CupertinoIcons.checkmark_circle_fill,
+              color: CupertinoColors.systemGreen,
+              size: 16,
+            ),
+          ],
+        ),
+        Text(
+          '$score / 20',
+          style: const TextStyle(
+            fontSize: 14.0,
+            color: CupertinoColors.systemGreen,
+            fontFamily: 'SF Pro Display',
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ],
     );
   }
 }
