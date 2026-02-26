@@ -44,7 +44,7 @@ class _QuizWidgetState extends State<QuizWidget> with SingleTickerProviderStateM
   final coinsController _coinsController = Get.find();
 
   // ─── Timer ───────────────────────────────────────────────────
-  static const int _totalSeconds = 40;
+  static const int _totalSeconds = 60;
   int _timeLeft = _totalSeconds;
   Timer? _questionTimer;
 
