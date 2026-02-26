@@ -5,6 +5,8 @@ import 'package:quiz_game_dz/Model/question.dart';
 import 'package:quiz_game_dz/Model/users.dart';
 import 'package:quiz_game_dz/Services/courseNameConvertisor.dart';
 
+import 'package:quiz_game_dz/View/Quiz/userGlobal.dart' as userGlobal;
+
 // ignore: camel_case_types
 class quizServices {
   //springquizappapi-production.up.railway.app  <== original url --->
@@ -223,7 +225,7 @@ class quizServices {
 
   // Calculate the trimester mastery score based on the "Average of 2 Attempts" rule
   Future<Map<String, dynamic>> calculateTrimMastery(String userID, String trim) async {
-    const String season = '2021-2022';
+    final String season = userGlobal.getSeason();
     // Internal keys used by courseNameConvertisor
     final List<String> subjects = [
       'arab', 'math', 'science', 'islam', 'madania', 

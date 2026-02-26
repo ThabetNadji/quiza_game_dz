@@ -75,22 +75,23 @@ Widget buildCompactTimerCard({
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   _buildModernTimeBox(
-                    daysRemaining.toString(),
-                    'يوم',
-                    const Color(0xFF11998E),
-                    const Color(0xFF38EF7D),
-                  ),
-                  _buildModernTimeBox(
-                    hoursRemaining.toString().padLeft(2, '0'),
-                    'ساعة',
-                    const Color(0xFFFA709A),
-                    const Color(0xFFFEE140),
-                  ),
-                  _buildModernTimeBox(
                     '00',
                     'دقيقة',
-                    const Color(0xFF30CFD0),
-                    const Color(0xFF0D5235),
+                    const Color(0xFFFFFFFF),
+                    const Color(0xFF38EF7D),
+                  ),
+                 _buildModernTimeBox(
+                    hoursRemaining.toString().padLeft(2, '0'),
+                    'ساعة',
+                    const Color(0xFFFFFFFF),
+                    const Color(0xFFFFA500),
+                  ),
+                  
+                  _buildModernTimeBox(
+                    daysRemaining.toString(),
+                    'يوم',
+                    const Color(0xFFFFFFFF),
+                    const Color(0xFF38EF7D),
                   ),
                 ],
               ),

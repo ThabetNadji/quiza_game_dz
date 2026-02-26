@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -41,7 +42,67 @@ class _QuizWidgetState extends State<QuizWidget> with SingleTickerProviderStateM
   late List<String> currentAnswers;
   final quizServices _quizService = quizServices();
   final coinsController _coinsController = Get.find();
-  
+
+  // ─── Timer ───────────────────────────────────────────────────
+  static const int _totalSeconds = 40;
+  int _timeLeft = _totalSeconds;
+  Timer? _questionTimer;
+
+  void _startTimer() {
+    _questionTimer?.cancel();
+    _timeLeft = _totalSeconds;
+    _questionTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      if (_timeLeft <= 1) {
+        timer.cancel();
+        _onTimeExpired();
+      } else {
+        setState(() => _timeLeft--);
+      }
+    });
+  }
+
+  void _onTimeExpired() {
+    if (isAnswering) return;
+    HapticFeedback.vibrate();
+    setState(() {
+      isAnswering = true;
+      showCorrect = true;
+      revealedCorrectIndex = widget.listQuiz[0].correctRepNum - 1;
+    });
+
+    // Record a missed answer
+    final uIn = userInwser(
+      widget.listQuiz[0].questionText,
+      ' ', // no answer selected
+      currentAnswers[revealedCorrectIndex!],
+    );
+    userGlobal.addNewAnwser(uIn);
+
+    Future.delayed(const Duration(milliseconds: 2000), () {
+      if (!mounted) return;
+      widget.listQuiz.removeAt(0);
+      if (widget.listQuiz.isNotEmpty) {
+        Navigator.pushReplacement(
+          context,
+          CupertinoPageRoute(
+            builder: (context) => QuizWidget(
+              listQuiz: widget.listQuiz,
+              userDet: widget.userDet,
+              firstQuestion: false,
+            ),
+          ),
+        );
+      } else {
+        _showResults();
+      }
+    });
+  }
+  // ─────────────────────────────────────────────────────────────
+
   @override
   void initState() {
     super.initState();
@@ -52,6 +113,7 @@ class _QuizWidgetState extends State<QuizWidget> with SingleTickerProviderStateM
       widget.userDet.setScore(0);
       userGlobal.setUserInwserList(<userInwser>[]);
     }
+    _startTimer();
   }
 
   void _prepareAnswers() {
@@ -65,6 +127,7 @@ class _QuizWidgetState extends State<QuizWidget> with SingleTickerProviderStateM
 
   void _handleAnswer(int index) async {
     if (isAnswering) return;
+    _questionTimer?.cancel(); // stop timer on answer
 
     setState(() {
       selectedIndex = index;
@@ -376,7 +439,7 @@ class _QuizWidgetState extends State<QuizWidget> with SingleTickerProviderStateM
     if (uID != '/' && uID.isNotEmpty) {
       // Construct exam schema in the same format as trimesterWidget / backend expects:
       // season.courseKey.trimKey.examNum  e.g. "2021-2022.arab.first_trim.1"
-      const String season = '2021-2022';
+      final String season = userGlobal.getSeason();
       final courseNameConvertisor _converter = courseNameConvertisor();
       final String cCourseName = _converter.convCourseName(userGlobal.getExamName());
       final String cTrim = _converter.convTrim(userGlobal.getTrimester());
@@ -405,6 +468,12 @@ class _QuizWidgetState extends State<QuizWidget> with SingleTickerProviderStateM
         builder: (context) => ShowResultWidget(resultWidgets: showResultList, scoreExam: widget.userDet.getScore()),
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _questionTimer?.cancel();
+    super.dispose();
   }
 
   @override
@@ -442,19 +511,73 @@ class _QuizWidgetState extends State<QuizWidget> with SingleTickerProviderStateM
     );
   }
 
+  Widget _buildTimerArc() {
+    final double progress = _timeLeft / _totalSeconds;
+    Color timerColor;
+    if (_timeLeft > 20) {
+      timerColor = Colors.greenAccent;
+    } else if (_timeLeft > 10) {
+      timerColor = Colors.orange;
+    } else {
+      timerColor = Colors.redAccent;
+    }
+
+    return SizedBox(
+      width: 52,
+      height: 52,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          // Background ring
+          SizedBox(
+            width: 52,
+            height: 52,
+            child: CircularProgressIndicator(
+              value: 1.0,
+              strokeWidth: 4,
+              valueColor: AlwaysStoppedAnimation<Color>(Colors.white12),
+            ),
+          ),
+          // Foreground arc
+          SizedBox(
+            width: 52,
+            height: 52,
+            child: CircularProgressIndicator(
+              value: progress,
+              strokeWidth: 4,
+              strokeCap: StrokeCap.round,
+              valueColor: AlwaysStoppedAnimation<Color>(timerColor),
+            ),
+          ),
+          // Seconds text
+          Text(
+            '$_timeLeft',
+            style: TextStyle(
+              color: timerColor,
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              fontFamily: 'SF Pro Display',
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildHeader(int questionNumber) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       child: Column(
         children: [
+          // ── Row 1: Actions ─────────────────────────────────────
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               IconButton(
                 icon: const Icon(CupertinoIcons.multiply, color: Colors.white, size: 28),
                 onPressed: () async {
+                  _questionTimer?.cancel();
                   userGlobal.pauseAudio();
-                  // Deduct 4 coins for early exit/ending the game manually
                   _coinsController.incrementCoins(-4);
                   final String uID = userGlobal.getUserInfo().getUserID();
                   if (uID != '/' && uID.isNotEmpty) {
@@ -463,61 +586,82 @@ class _QuizWidgetState extends State<QuizWidget> with SingleTickerProviderStateM
                   Navigator.pop(context);
                 },
               ),
-              Obx(() => Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.black26,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFFFFD700).withOpacity(0.3)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const FaIcon(FontAwesomeIcons.coins, color: Color(0xFFFFD700), size: 16),
-                    const SizedBox(width: 8),
-                    Text(
-                      '${_coinsController.coins.value}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'SF Pro Display',
-                        fontSize: 16,
-                      ),
-                    ),
-                  ],
-                ),
-              )),
               IconButton(
                 icon: Icon(
-                  userGlobal.isMuted ? CupertinoIcons.speaker_slash_fill : CupertinoIcons.speaker_2_fill,
+                  userGlobal.isMuted
+                      ? CupertinoIcons.speaker_slash_fill
+                      : CupertinoIcons.speaker_2_fill,
                   color: Colors.white,
                   size: 24,
                 ),
-                onPressed: () {
-                  setState(() {
-                    userGlobal.toggleAudio();
-                  });
-                },
+                onPressed: () => setState(() => userGlobal.toggleAudio()),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 8),
+
+          // ── Row 2: Status Indicators ───────────────────────────
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              // Coins (Left)
+              Obx(() => SizedBox(
+                width: 90,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.black26,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: const Color(0xFFFFD700).withOpacity(0.3)),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const FaIcon(FontAwesomeIcons.coins, color: Color(0xFFFFD700), size: 16),
+                      const SizedBox(width: 8),
+                      Text(
+                        '${_coinsController.coins.value}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontFamily: 'SF Pro Display',
+                          fontSize: 16,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              )),
+
+              // Timer (Center)
+              _buildTimerArc(),
+
+              // Question # (Right)
+              SizedBox(
+                width: 90,
+                child: _buildMoneyLadder(questionNumber),
               ),
             ],
           ),
           const SizedBox(height: 10),
-          _buildMoneyLadder(questionNumber),
         ],
       ),
     );
   }
 
+
+
   Widget _buildMoneyLadder(int current) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
         color: Colors.black26,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: Colors.orange.withOpacity(0.5)),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const Icon(CupertinoIcons.layers_fill, color: Colors.orange, size: 16),
           const SizedBox(width: 8),
@@ -527,7 +671,7 @@ class _QuizWidgetState extends State<QuizWidget> with SingleTickerProviderStateM
               color: Colors.white,
               fontWeight: FontWeight.bold,
               fontFamily: 'SF Pro Display',
-              fontSize: 18,
+              fontSize: 16,
             ),
           ),
         ],
@@ -760,20 +904,22 @@ class _PhoneCallDialogContent extends StatefulWidget {
 class __PhoneCallDialogContentState extends State<_PhoneCallDialogContent> {
   bool isCalling = true;
   Timer? _ringTimer;
+  Timer? _soundTimer;
   @override
   void initState() {
     super.initState();
-    // Start "Ringing" effects
+    // Stop background music and play ring sound
+    _playRingSound();
+    // Haptic vibration during ringing
     _ringTimer = Timer.periodic(const Duration(milliseconds: 1000), (timer) {
       if (isCalling) {
-        SystemSound.play(SystemSoundType.click);
-        HapticFeedback.vibrate(); // Much more noticeable than selectionClick
+        HapticFeedback.vibrate();
       } else {
         timer.cancel();
       }
     });
-    // Auto-transition after 3.5 seconds
-    Future.delayed(const Duration(milliseconds: 3500), () {
+    // Auto-transition after 6 seconds (synced with ring sound)
+    Future.delayed(const Duration(milliseconds: 10000), () {
       if (mounted) {
         setState(() {
           isCalling = false;
@@ -783,9 +929,28 @@ class __PhoneCallDialogContentState extends State<_PhoneCallDialogContent> {
       }
     });
   }
+
+  void _playRingSound() {
+    // Switch from loop mode to prevent ring sound from repeating
+    userGlobal.player.stop();
+    userGlobal.player.setReleaseMode(ReleaseMode.release);
+    userGlobal.player.play(AssetSource('music/PhoneDialAndRingSound.mp3'));
+    // After 10 seconds, restore loop mode and replay background music
+    _soundTimer = Timer(const Duration(seconds: 10), () {
+      userGlobal.player.stop();
+      userGlobal.player.setReleaseMode(ReleaseMode.loop);
+      userGlobal.playAudio(); // playAudio() replays from scratch (resume() won't work after stop)
+    });
+  }
+
   @override
   void dispose() {
     _ringTimer?.cancel();
+    _soundTimer?.cancel();
+    // Restore background music if dialog is dismissed early
+    userGlobal.player.stop();
+    userGlobal.player.setReleaseMode(ReleaseMode.loop);
+    userGlobal.playAudio(); // replays from scratch
     super.dispose();
   }
   @override
@@ -820,6 +985,7 @@ class __PhoneCallDialogContentState extends State<_PhoneCallDialogContent> {
                 },
               ),
               const SizedBox(height: 35),
+               
               const Text(
                 'الإتصال بصديق',
                 style: TextStyle(fontFamily: 'Kufi', fontSize: 20, fontWeight: FontWeight.bold),

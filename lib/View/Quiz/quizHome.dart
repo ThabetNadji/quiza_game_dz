@@ -8,20 +8,8 @@ import '../../Services/quizServices.dart';
 import '../../main/CurvePainter.dart';
 import '../ad_helper/ad_reward_video_manager.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'userGlobal.dart' as userGlobal;
-
-// ignore: camel_case_types
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:quiz_game_dz/View/Buttons/quizButton.dart';
-import 'package:quiz_game_dz/View/Quiz/coinsBank.dart';
-import 'package:quiz_game_dz/View/ad_helper/coinsController.dart';
 import 'package:quiz_game_dz/design_system/ios_theme.dart';
 import 'package:quiz_game_dz/design_system/premium_card.dart';
-import '../../Services/quizServices.dart';
-import '../ad_helper/ad_reward_video_manager.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'userGlobal.dart' as userGlobal;
 
 // ignore: camel_case_types

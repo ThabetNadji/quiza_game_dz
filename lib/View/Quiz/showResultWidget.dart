@@ -67,17 +67,14 @@ class _ShowResultWidgetState extends State<ShowResultWidget> {
   }
 
   Future<void> _saveExamRecord(String uID) async {
-    String? seasonValue = await _quizService.getSeason();
-    if (seasonValue != null) {
-      String s = seasonValue.toString();
-      String formattedSeason = "${s.substring(0, 4)}-${s.substring(4, 8)}";
-      String courseName = _converter.convCourseName(userGlobal.getExamName());
-      String trim = _converter.convTrim(userGlobal.getTrimester());
-      String examNum = userGlobal.getExamNum();
-      String examSchema = '$formattedSeason.$courseName.$trim.$examNum';
-      
-      await _quizService.saveExam(uID, examSchema, widget.scoreExam);
-    }
+    final String season = userGlobal.getSeason();
+    // Season is already formatted in userGlobal as "YYYY-YYYY"
+    String courseName = _converter.convCourseName(userGlobal.getExamName());
+    String trim = _converter.convTrim(userGlobal.getTrimester());
+    String examNum = userGlobal.getExamNum();
+    String examSchema = '$season.$courseName.$trim.$examNum';
+    
+    await _quizService.saveExam(uID, examSchema, widget.scoreExam);
   }
 
   bool myInterceptor(bool stopDefaultButtonEvent, RouteInfo info) {

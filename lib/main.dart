@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:provider/provider.dart';
 //import 'theme.dart';
 import 'main/myhomePage.dart';
+import 'package:quiz_game_dz/Services/quizServices.dart';
 import 'package:quiz_game_dz/View/Quiz/userGlobal.dart' as userGlobal;
 //import 'ad_helper/AppLifecycleReactor.dart';
 
@@ -41,6 +42,26 @@ Future<void> main() async {
       //
       userGlobal.setUserInfo(_user);
     }
+    
+    // Fetch current season and set it globally
+    try {
+      final quizServices _qs = quizServices();
+      final seasonRaw = await _qs.getSeason();
+      if (seasonRaw != null) {
+        String s = seasonRaw.toString();
+        // Format e.g. "20212022" -> "2021-2022"
+        if (s.length == 8) {
+          userGlobal.setSeason("${s.substring(0, 4)}-${s.substring(4, 8)}");
+        } else {
+          userGlobal.setSeason(s);
+        }
+      } else {
+        userGlobal.setSeason('2021-2022'); // Fallback
+      }
+    } catch (e) {
+      userGlobal.setSeason('2021-2022'); // Fallback
+    }
+
     return runApp(MultiProvider(
       providers: [
         ChangeNotifierProvider<ThemeProvider>(

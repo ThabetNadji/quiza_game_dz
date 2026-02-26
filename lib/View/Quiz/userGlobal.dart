@@ -11,6 +11,7 @@ late users userInfo = new users();
 late String examName;
 late String trimester;
 late String examNum;
+late String season;
 int attemptNum = 1;
 late bool? isLoginWithGoogle = false;
 late bool isLoginWithFacebook = false;
@@ -126,6 +127,15 @@ List<userInwser> getUserInwserList() {
 
 setUserInwserList(emplyList) {
   userAnwserList = emplyList;
+}
+
+// season
+getSeason() {
+  return season;
+}
+
+setSeason(String _season) {
+  season = _season;
 }
 
 // userInfo

@@ -26,7 +26,7 @@ class TrimesterWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     quizServices quizeServe = quizServices();
     //here you can check if a user pass an exam or not
-    String season = '2021-2022'; // you have to get season automatically
+    String season = userGlobal.getSeason();
     courseNameConvertisor convertor = courseNameConvertisor();
     String cCourseName = convertor.convCourseName(courseName);
     String cTrim = convertor.convTrim(trim);
@@ -161,20 +161,22 @@ class TrimesterWidget extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'محاولة $attempt: ',
+              'محاولة: $attempt ',
               style: const TextStyle(
                 fontSize: 11,
                 color: CupertinoColors.systemGrey,
                 fontFamily: 'Kufi',
               ),
             ),
-            const Icon(
+            
+          ],
+        ),
+        Row(mainAxisSize: MainAxisSize.min,
+        children:[const Icon(
               CupertinoIcons.checkmark_circle_fill,
               color: CupertinoColors.systemGreen,
               size: 16,
             ),
-          ],
-        ),
         Text(
           '$score / 20',
           style: const TextStyle(
@@ -183,7 +185,7 @@ class TrimesterWidget extends StatelessWidget {
             fontFamily: 'SF Pro Display',
             fontWeight: FontWeight.bold,
           ),
-        ),
+        ),])
       ],
     );
   }
