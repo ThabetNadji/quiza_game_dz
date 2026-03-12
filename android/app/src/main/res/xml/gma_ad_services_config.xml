@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ad-services-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Topics API -->
+    <topics allowAllToAccess="false"/>
+    <!-- Attribution API -->
+    <attribution enabled="true"/>
+    <!-- Custom Audiences API -->
+    <custom-audiences enabled="false"/>
+    <!-- App Set ID API -->
+    <app-set-id enabled="false"/>
+    <!-- Attribution Reporting API -->
+    <attribution-reporting enabled="false"/>
+    <!-- Protected Audience API -->
+    <protected-audience-api enabled="false"/>
+    <!-- Ad ID API -->
+    <ad-id enabled="false"/>
+</ad-services-config>
