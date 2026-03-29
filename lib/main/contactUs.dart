@@ -125,7 +125,7 @@ class contactUs extends StatelessWidget {
                     title: 'سياسة الخصوصية',
                     icon: CupertinoIcons.lock_shield_fill,
                     iconColor: CupertinoColors.systemGrey,
-                    onTap: () => _launchURL('https://examensdz.blogspot.com/2021/05/privacy-policy-nadji-thabet-built.html'),
+                    onTap: () => _launchURL('https://examensdz.blogspot.com/2026/03/bem-quiz-dz.html'),
                     isLast: true,
                     isDark: isDark,
                   ),
@@ -179,7 +179,7 @@ class contactUs extends StatelessWidget {
   Widget _buildListTile(
     BuildContext context, {
     required String title,
-    required IconData icon,
+    required dynamic icon,
     required Color iconColor,
     required VoidCallback onTap,
     required bool isLast,
@@ -227,11 +227,9 @@ class contactUs extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Center(
-                child: Icon(
-                  icon,
-                  color: iconColor,
-                  size: 18,
-                ),
+                child: icon is IconData 
+                  ? Icon(icon, color: iconColor, size: 18)
+                  : FaIcon(icon, color: iconColor, size: 18),
               ),
             ),
           ],

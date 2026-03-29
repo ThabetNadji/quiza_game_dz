@@ -7,7 +7,7 @@ import 'package:quiz_game_dz/View/Quiz/signInWelcome.dart';
 import 'package:quiz_game_dz/design_system/premium_card.dart';
 import 'package:quiz_game_dz/design_system/ios_theme.dart';
 import '../ad_helper/coinsController.dart';
-import 'GoogleSingInApi.dart';
+import 'GoogleSignInApi.dart';
 // ignore: library_prefixes
 import 'userGlobal.dart' as userGlobal;
 
@@ -252,7 +252,7 @@ class _MyProfileState extends State<MyProfile> {
     
     if (userGlobal.getIsLoginWithGoogle() == true) {
       userGlobal.setIsLoginWithGoogle(false);
-      await GoogleSingInApi.logout();
+      await GoogleSignInApi.logout();
       print('Logged out from Google account');
     } else {
       if (userGlobal.getIsLoginWithFacebook() == true) {

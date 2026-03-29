@@ -6,7 +6,7 @@ import 'package:quiz_game_dz/design_system/premium_card.dart';
 import 'package:quiz_game_dz/design_system/ios_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../ad_helper/interstitialAds.dart';
-import 'GoogleSingInApi.dart';
+import 'GoogleSignInApi.dart';
 import 'quizIndex.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'NetworkCheck.dart';
@@ -542,7 +542,7 @@ class login_pageWidgetState extends State<signInWelcome> with TickerProviderStat
 
   Future<void> googleSingIn(context) async {
     try {
-      final googleUser = await GoogleSingInApi.login();
+      final googleUser = await GoogleSignInApi.login();
       if (googleUser == null) return;
 
       emailToCheck = googleUser.email;
